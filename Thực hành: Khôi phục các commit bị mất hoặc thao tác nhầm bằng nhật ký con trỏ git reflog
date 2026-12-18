@@ -1,0 +1,145 @@
+root@ubuntu:~$ git config --global user.name "Nguyen Van A"
+root@ubuntu:~$ git config --global user.email "nguyenvana@example.com"
+root@ubuntu:~$ git config --global init.defaultBranch main
+root@ubuntu:~$ mkdir thuc-hanh-reflog
+root@ubuntu:~$ cd thuc-hanh-reflog
+root@ubuntu:~/thuc-hanh-reflog$ git init
+Initialized empty Git repository in /root/thuc-hanh-reflog/.git/
+root@ubuntu:~/thuc-hanh-reflog$ echo "Phien ban 1" > file.txt
+root@ubuntu:~/thuc-hanh-reflog$ git add file.txt
+root@ubuntu:~/thuc-hanh-reflog$ git commit -m "Commit phien ban 1"
+[main (root-commit) e5ac1bb] Commit phien ban 1
+ 1 file changed, 1 insertion(+)
+ create mode 100644 file.txt
+root@ubuntu:~/thuc-hanh-reflog$ echo "Phien ban 2" >> file.txt
+root@ubuntu:~/thuc-hanh-reflog$ git commit -am "Commit phien ban 2"
+[main 7d10073] Commit phien ban 2
+ 1 file changed, 1 insertion(+)
+root@ubuntu:~/thuc-hanh-reflog$ echo "Phien ban 3" >> file.txt
+root@ubuntu:~/thuc-hanh-reflog$ git commit -am "Commit phien ban 3"
+[main a13640b] Commit phien ban 3
+ 1 file changed, 1 insertion(+)
+root@ubuntu:~/thuc-hanh-reflog$ git log --oneline
+a13640b (HEAD -> main) Commit phien ban 3
+7d10073 Commit phien ban 2
+e5ac1bb Commit phien ban 1
+root@ubuntu:~/thuc-hanh-reflog$ git reflog
+a13640b (HEAD -> main) HEAD@{0}: commit: Commit phien ban 3
+7d10073 HEAD@{1}: commit: Commit phien ban 2
+e5ac1bb HEAD@{2}: commit (initial): Commit phien ban 1
+root@ubuntu:~/thuc-hanh-reflog$ a1b2c3d HEAD@{0}: commit: Commit phien ban 3
+a1b2c3d: command not found
+root@ubuntu:~/thuc-hanh-reflog$ e4f5g6h HEAD@{1}: commit: Commit phien ban 2
+e4f5g6h: command not found
+root@ubuntu:~/thuc-hanh-reflog$ i7j8k9l HEAD@{2}: commit: Commit phien ban 1
+i7j8k9l: command not found
+root@ubuntu:~/thuc-hanh-reflog$ git reset --hard HEAD~2
+HEAD is now at e5ac1bb Commit phien ban 1
+root@ubuntu:~/thuc-hanh-reflog$ cat file.txt
+Phien ban 1
+root@ubuntu:~/thuc-hanh-reflog$ git log --oneline
+e5ac1bb (HEAD -> main) Commit phien ban 1
+root@ubuntu:~/thuc-hanh-reflog$ git reflog
+e5ac1bb (HEAD -> main) HEAD@{0}: reset: moving to HEAD~2
+a13640b HEAD@{1}: commit: Commit phien ban 3
+7d10073 HEAD@{2}: commit: Commit phien ban 2
+e5ac1bb (HEAD -> main) HEAD@{3}: commit (initial): Commit phien ban 1
+root@ubuntu:~/thuc-hanh-reflog$ git reset --hard HEAD@{1}
+HEAD is now at a13640b Commit phien ban 3
+root@ubuntu:~/thuc-hanh-reflog$ cat file.txt
+Phien ban 1
+Phien ban 2
+Phien ban 3
+root@ubuntu:~/thuc-hanh-reflog$ git log --oneline
+a13640b (HEAD -> main) Commit phien ban 3
+7d10073 Commit phien ban 2
+e5ac1bb Commit phien ban 1
+root@ubuntu:~/thuc-hanh-reflog$ git checkout -b feature-login
+Switched to a new branch 'feature-login'
+root@ubuntu:~/thuc-hanh-reflog$ echo "Chuc nang dang nhap" > login.js
+root@ubuntu:~/thuc-hanh-reflog$ git add login.js
+root@ubuntu:~/thuc-hanh-reflog$ git commit -m "Phat trien module login"
+[feature-login 98f05d5] Phat trien module login
+ 1 file changed, 1 insertion(+)
+ create mode 100644 login.js
+root@ubuntu:~/thuc-hanh-reflog$ git checkout main
+Switched to branch 'main'
+root@ubuntu:~/thuc-hanh-reflog$ git branch -D feature-login
+Deleted branch feature-login (was 98f05d5).
+root@ubuntu:~/thuc-hanh-reflog$ git branch
+* main
+root@ubuntu:~/thuc-hanh-reflog$ git reflog
+a13640b (HEAD -> main) HEAD@{0}: checkout: moving from feature-login to main
+98f05d5 HEAD@{1}: commit: Phat trien module login
+a13640b (HEAD -> main) HEAD@{2}: checkout: moving from main to feature-login
+a13640b (HEAD -> main) HEAD@{3}: reset: moving to HEAD@{1}
+e5ac1bb HEAD@{4}: reset: moving to HEAD~2
+a13640b (HEAD -> main) HEAD@{5}: commit: Commit phien ban 3
+7d10073 HEAD@{6}: commit: Commit phien ban 2
+e5ac1bb HEAD@{7}: commit (initial): Commit phien ban 1
+root@ubuntu:~/thuc-hanh-reflog$ git branch feature-login HEAD@{1}
+root@ubuntu:~/thuc-hanh-reflog$ git branch
+  feature-login
+* main
+root@ubuntu:~/thuc-hanh-reflog$ git checkout feature-login
+Switched to branch 'feature-login'
+root@ubuntu:~/thuc-hanh-reflog$ ls -la
+total 20
+drwx------ 3 root root 4096 Dec 18 04:42 .
+drwx------ 5 root root 4096 Dec 18 04:42 ..
+drwx------ 8 root root 4096 Dec 18 04:42 .git
+-rw------- 1 root root   36 Dec 18 04:40 file.txt
+-rw------- 1 root root   20 Dec 18 04:42 login.js
+root@ubuntu:~/thuc-hanh-reflog$ git checkout main
+Switched to branch 'main'
+root@ubuntu:~/thuc-hanh-reflog$ echo "Ghi chu bo sung" >> file.txt
+root@ubuntu:~/thuc-hanh-reflog$ git commit -a --amend -m "Commit phien ban 3 da bi sua thong diep"
+[main 9a0616e] Commit phien ban 3 da bi sua thong diep
+ Date: Fri Dec 18 04:38:18 2026 +0000
+ 1 file changed, 2 insertions(+)
+root@ubuntu:~/thuc-hanh-reflog$ git log -1 --oneline
+9a0616e (HEAD -> main) Commit phien ban 3 da bi sua thong diep
+root@ubuntu:~/thuc-hanh-reflog$ git reflog
+9a0616e (HEAD -> main) HEAD@{0}: commit (amend): Commit phien ban 3 da bi sua thong diep
+a13640b HEAD@{1}: checkout: moving from feature-login to main
+98f05d5 (feature-login) HEAD@{2}: checkout: moving from main to feature-login
+a13640b HEAD@{3}: checkout: moving from feature-login to main
+98f05d5 (feature-login) HEAD@{4}: commit: Phat trien module login
+a13640b HEAD@{5}: checkout: moving from main to feature-login
+a13640b HEAD@{6}: reset: moving to HEAD@{1}
+e5ac1bb HEAD@{7}: reset: moving to HEAD~2
+a13640b HEAD@{8}: commit: Commit phien ban 3
+7d10073 HEAD@{9}: commit: Commit phien ban 2
+e5ac1bb HEAD@{10}: commit (initial): Commit phien ban 1
+root@ubuntu:~/thuc-hanh-reflog$ git reset --hard HEAD@{1}
+HEAD is now at a13640b Commit phien ban 3
+root@ubuntu:~/thuc-hanh-reflog$ git log -1 --oneline
+a13640b (HEAD -> main) Commit phien ban 3
+root@ubuntu:~/thuc-hanh-reflog$ cd ~
+root@ubuntu:~$ mkdir rescue-demo && cd rescue-demo
+root@ubuntu:~/rescue-demo$ git init
+Initialized empty Git repository in /root/rescue-demo/.git/
+root@ubuntu:~/rescue-demo$ echo "1" > a.txt && git add . && git commit -m "C1"                                                   
+[main (root-commit) f609245] C1
+ 1 file changed, 1 insertion(+)
+ create mode 100644 a.txt
+root@ubuntu:~/rescue-demo$ echo "2" > b.txt && git add . && git commit -m "C2"
+[main fcf03ff] C2
+ 1 file changed, 1 insertion(+)
+ create mode 100644 b.txt
+root@ubuntu:~/rescue-demo$ echo "3" > c.txt && git add . && git commit -m "C3"
+[main 814dd5d] C3
+ 1 file changed, 1 insertion(+)
+ create mode 100644 c.txt
+root@ubuntu:~/rescue-demo$ git reset --hard HEAD~1
+HEAD is now at fcf03ff C2
+root@ubuntu:~/rescue-demo$ git reflog
+fcf03ff (HEAD -> main) HEAD@{0}: reset: moving to HEAD~1
+814dd5d HEAD@{1}: commit: C3
+fcf03ff (HEAD -> main) HEAD@{2}: commit: C2
+f609245 HEAD@{3}: commit (initial): C1
+root@ubuntu:~/rescue-demo$ git branch rescue-branch HEAD@{1}
+root@ubuntu:~/rescue-demo$ git checkout rescue-branch
+Switched to branch 'rescue-branch'
+root@ubuntu:~/rescue-demo$ git log --oneline^C
+root@ubuntu:~/rescue-demo$ 
