@@ -1,0 +1,51 @@
+root@ubuntu:~$ sudo atp update
+sudo: atp: command not found
+root@ubuntu:~$ sudo update  
+sudo: update: command not found
+root@ubuntu:~$ sudo apt install git -y
+Reading package lists... Done
+Building dependency tree... Done
+Reading state information... Done
+git is already the newest version (1:2.43.0-1ubuntu7.5).
+git set to manually installed.
+The following package was automatically installed and is no longer required:
+  squashfs-tools
+Use 'sudo apt autoremove' to remove it.
+0 upgraded, 0 newly installed, 0 to remove and 0 not upgraded.
+root@ubuntu:~$ git --version
+git version 2.43.0
+root@ubuntu:~$ git config --global user.name "Nguyen Van A"
+root@ubuntu:~$ git config --global user.email "nguyenvana@example.com"
+root@ubuntu:~$ git config --global init.defaultBranch main
+root@ubuntu:~$ git config --global core.editor "nano"
+root@ubuntu:~$ git config --global core.autocrlf input
+root@ubuntu:~$ git config --list     
+user.name=Nguyen Van A
+user.email=nguyenvana@example.com
+init.defaultbranch=main
+core.editor=nano
+core.autocrlf=input
+root@ubuntu:~$ git config --list --show-origin
+file:/root/.gitconfig   user.name=Nguyen Van A
+file:/root/.gitconfig   user.email=nguyenvana@example.com
+file:/root/.gitconfig   init.defaultbranch=main
+file:/root/.gitconfig   core.editor=nano
+file:/root/.gitconfig   core.autocrlf=input
+root@ubuntu:~$ git config user.name
+Nguyen Van A
+root@ubuntu:~$ git config user.email
+nguyenvana@example.com
+root@ubuntu:~$ cat ~/.gitconfig
+[user]
+        name = Nguyen Van A
+        email = nguyenvana@example.com
+[init]
+        defaultBranch = main
+[core]
+        editor = nano
+        autocrlf = input
+root@ubuntu:~$ git config --global user.name"Nguyen van B"
+error: invalid key: user.nameNguyen van B
+root@ubuntu:~$ git config user.name
+Nguyen Van A
+root@ubuntu:~$ 
