@@ -1,0 +1,96 @@
+root@ubuntu:~$ git config --global user.name "Nguyen Van A"
+root@ubuntu:~$ git config --global user.email "nguyenvana@example.com"
+root@ubuntu:~$ git config --global init.defaultBranch main
+root@ubuntu:~$ mkdir du-an-log
+root@ubuntu:~$ cd du-an-log
+root@ubuntu:~/du-an-log$ git init
+Initialized empty Git repository in /root/du-an-log/.git/
+root@ubuntu:~/du-an-log$ echo "# Du an quan ly ma nguon" > README.md
+root@ubuntu:~/du-an-log$ git add README.md
+root@ubuntu:~/du-an-log$ git commit -m "Initial commit with README.md"
+[main (root-commit) 8c8134e] Initial commit with README.md
+ 1 file changed, 1 insertion(+)
+ create mode 100644 README.md
+root@ubuntu:~/du-an-log$ echo "console.log('Phien ban 1.0');" > app.js
+root@ubuntu:~/du-an-log$ git add app.js
+root@ubuntu:~/du-an-log$ git commit -m "Add app.js base script"
+[main 9551ed1] Add app.js base script
+ 1 file changed, 1 insertion(+)
+ create mode 100644 app.js
+root@ubuntu:~/du-an-log$ echo "Cập nhật tài liệu hướng dẫn" >> README.md
+root@ubuntu:~/du-an-log$ echo "function fixBug() { return true; }" >> app.js
+root@ubuntu:~/du-an-log$ git add .
+root@ubuntu:~/du-an-log$ git commit -m "fix: resolve critical issue in app.js and update README"
+[main d45ca66] fix: resolve critical issue in app.js and update README
+ 2 files changed, 2 insertions(+)
+root@ubuntu:~/du-an-log$ git checkout -b feature/login
+Switched to a new branch 'feature/login'
+root@ubuntu:~/du-an-log$ echo "function login() { return true; }" > login.js
+root@ubuntu:~/du-an-log$ git add login.js
+root@ubuntu:~/du-an-log$ git commit -m "feat: add login feature"
+[feature/login b666b51] feat: add login feature
+ 1 file changed, 1 insertion(+)
+ create mode 100644 login.js
+root@ubuntu:~/du-an-log$ git checkout main
+Switched to branch 'main'
+root@ubuntu:~/du-an-log$ echo "const VERSION = '1.1.0';" >> config.js
+root@ubuntu:~/du-an-log$ git add config.js
+root@ubuntu:~/du-an-log$ git commit -m "Chinh sua file config va phien ban"
+[main ef530e1] Chinh sua file config va phien ban
+ 1 file changed, 1 insertion(+)
+ create mode 100644 config.js
+root@ubuntu:~/du-an-log$ git merge feature/login -m "Merge branch feature/login into main"
+Merge made by the 'ort' strategy.
+ login.js | 1 +
+ 1 file changed, 1 insertion(+)
+ create mode 100644 login.js
+root@ubuntu:~/du-an-log$ git log
+commit b8a21c1778f41b00e9f4d4a9205d660040fdf49a (HEAD -> main)
+Merge: ef530e1 b666b51
+Author: Nguyen Van A <nguyenvana@example.com>
+commit b8a21c1778f41b00e9f4d4a9205d660040fdf49a (HEAD -> main)
+Merge: ef530e1 b666b51
+Author: Nguyen Van A <nguyenvana@example.com>
+commit b8a21c1778f41b00e9f4d4a9205d660040fdf49a (HEAD -> main)
+Merge: ef530e1 b666b51
+Author: Nguyen Van A <nguyenvana@example.com>
+commit b8a21c1778f41b00e9f4d4a9205d660040fdf49a (HEAD -> main)
+Merge: ef530e1 b666b51
+Author: Nguyen Van A <nguyenvana@example.com>
+commit b8a21c1778f41b00e9f4d4a9205d660040fdf49a (HEAD -> main)
+Merge: ef530e1 b666b51
+Author: Nguyen Van A <nguyenvana@example.com>
+Date:   Fri Dec 18 03:22:05 2026 +0000
+
+    Merge branch feature/login into main
+
+commit ef530e1431dbfff544de6a6b030e11c6543e5fd3
+Author: Nguyen Van A <nguyenvana@example.com>
+Date:   Fri Dec 18 03:21:43 2026 +0000
+
+    Chinh sua file config va phien ban
+
+commit b666b51671d3a76a45a7269b735d243e06fa4b82 (feature/login)
+Author: Nguyen Van A <nguyenvana@example.com>
+Date:   Fri Dec 18 03:20:58 2026 +0000
+
+    feat: add login feature
+
+commit d45ca66bc36d240009c4520943be8afc09c17cb4
+Author: Nguyen Van A <nguyenvana@example.com>
+Date:   Fri Dec 18 03:19:58 2026 +0000
+
+    fix: resolve critical issue in app.js and update README
+
+commit 9551ed1ac82ab9590a25e534e8a5bc54b50bb773
+Author: Nguyen Van A <nguyenvana@example.com>
+Date:   Fri Dec 18 03:18:55 2026 +0000
+
+    Add app.js base script
+
+commit 8c8134e63a7b158280bd000c4725adc877354c51
+Author: Nguyen Van A <nguyenvana@example.com>
+Date:   Fri Dec 18 03:18:17 2026 +0000
+
+    Initial commit with README.md
+--old-bot
