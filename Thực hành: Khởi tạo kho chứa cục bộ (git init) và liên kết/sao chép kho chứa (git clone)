@@ -1,0 +1,117 @@
+root@ubuntu:~$ mkdir du-an-moi
+root@ubuntu:~$ cd du-an-moi
+root@ubuntu:~/du-an-moi$ git init
+hint: Using 'master' as the name for the initial branch. This default branch name
+hint: is subject to change. To configure the initial branch name to use in all
+hint: of your new repositories, which will suppress this warning, call:
+hint: 
+hint:   git config --global init.defaultBranch <name>
+hint: 
+hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+hint: 'development'. The just-created branch can be renamed via this command:
+hint: 
+hint:   git branch -m <name>
+Initialized empty Git repository in /root/du-an-moi/.git/
+root@ubuntu:~/du-an-moi$ cd ..
+root@ubuntu:~$ git init du-an-demo
+hint: Using 'master' as the name for the initial branch. This default branch name
+hint: is subject to change. To configure the initial branch name to use in all
+hint: of your new repositories, which will suppress this warning, call:
+hint: 
+hint:   git config --global init.defaultBranch <name>
+hint: 
+hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+hint: 'development'. The just-created branch can be renamed via this command:
+hint: 
+hint:   git branch -m <name>
+Initialized empty Git repository in /root/du-an-demo/.git/
+root@ubuntu:~$ cd du-an-moi
+root@ubuntu:~/du-an-moi$ ls -la
+total 12
+drwx------ 3 root root 4096 Dec 18 02:34 .
+drwx------ 6 root root 4096 Dec 18 02:35 ..
+drwx------ 7 root root 4096 Dec 18 02:34 .git
+root@ubuntu:~/du-an-moi$ ls -la .git
+total 40
+drwx------ 7 root root 4096 Dec 18 02:34 .
+drwx------ 3 root root 4096 Dec 18 02:34 ..
+-rw------- 1 root root   23 Dec 18 02:34 HEAD
+drwx------ 2 root root 4096 Dec 18 02:34 branches
+-rw------- 1 root root   92 Dec 18 02:34 config
+-rw------- 1 root root   73 Dec 18 02:34 description
+drwx------ 2 root root 4096 Dec 18 02:34 hooks
+drwx------ 2 root root 4096 Dec 18 02:34 info
+drwx------ 4 root root 4096 Dec 18 02:34 objects
+drwx------ 4 root root 4096 Dec 18 02:34 refs
+root@ubuntu:~/du-an-moi$ cd ~
+root@ubuntu:~$ git clone https://github.com/libgit2/libgit2.git
+Cloning into 'libgit2'...
+remote: Enumerating objects: 136950, done.
+remote: Counting objects: 100% (136950/136950), done.
+remote: Compressing objects: 100% (37731/37731), done.
+remote: Total 136950 (delta 97531), reused 136267 (delta 96920), pack-reused 0 (from 0)
+Receiving objects: 100% (136950/136950), 74.02 MiB | 18.92 MiB/s, done.
+Resolving deltas: 100% (97531/97531), done.
+root@ubuntu:~$ cd libgit2
+root@ubuntu:~/libgit2$ git status
+On branch main
+Your branch is up to date with 'origin/main'.
+
+nothing to commit, working tree clean
+root@ubuntu:~/libgit2$ cd ~
+root@ubuntu:~$ git clone https://github.com/libgit2/libgit2.git thu-muc-tuy-chinh
+Cloning into 'thu-muc-tuy-chinh'...
+remote: Enumerating objects: 136950, done.
+remote: Counting objects: 100% (136950/136950), done.
+remote: Compressing objects: 100% (37731/37731), done.
+remote: Total 136950 (delta 97520), reused 136277 (delta 96920), pack-reused 0 (from 0)
+Receiving objects: 100% (136950/136950), 73.96 MiB | 19.77 MiB/s, done.
+Resolving deltas: 100% (97520/97520), done.
+root@ubuntu:~$ git clone https://github.com/libgit2/libgit2.git libgit2.git
+Cloning into 'libgit2.git'...
+remote: Enumerating objects: 136950, done.
+remote: Counting objects: 100% (136950/136950), done.
+remote: Compressing objects: 100% (37731/37731), done.
+remote: Total 136950 (delta 97531), reused 136267 (delta 96920), pack-reused 0 (from 0)
+Receiving objects: 100% (136950/136950), 74.02 MiB | 17.37 MiB/s, done.
+Resolving deltas: 100% (97531/97531), done.
+root@ubuntu:~$ cd ~/thu- muc-tuy-chinh
+bash: cd: too many arguments
+root@ubuntu:~$ git remote -v
+fatal: not a git repository (or any of the parent directories): .git
+root@ubuntu:~$ cd ~/du-an-moi
+root@ubuntu:~/du-an-moi$ git remote add origin https://github.com/ten-nguoi-dung/du-an-moi
+root@ubuntu:~/du-an-moi$ git remote -v
+origin  https://github.com/ten-nguoi-dung/du-an-moi (fetch)
+origin  https://github.com/ten-nguoi-dung/du-an-moi (push)
+root@ubuntu:~/du-an-moi$ cd ~
+root@ubuntu:~$ mkdir bai-tap-git
+root@ubuntu:~$ cd bai-tap-git
+root@ubuntu:~/bai-tap-git$ git init
+hint: Using 'master' as the name for the initial branch. This default branch name
+hint: is subject to change. To configure the initial branch name to use in all
+hint: of your new repositories, which will suppress this warning, call:
+hint: 
+hint:   git config --global init.defaultBranch <name>
+hint: 
+hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+hint: 'development'. The just-created branch can be renamed via this command:
+hint: 
+hint:   git branch -m <name>
+Initialized empty Git repository in /root/bai-tap-git/.git/
+root@ubuntu:~/bai-tap-git$ cat .git/config
+[core]
+        repositoryformatversion = 0
+        filemode = true
+        bare = false
+        logallrefupdates = true
+root@ubuntu:~/bai-tap-git$ cd ~
+root@ubuntu:~$ git clone https://github.com/octocat/Spoon-Knife.git du-an-moi-clone
+Cloning into 'du-an-moi-clone'...
+remote: Enumerating objects: 16, done.
+remote: Total 16 (delta 0), reused 0 (delta 0), pack-reused 16 (from 1)
+Receiving objects: 100% (16/16), done.
+Resolving deltas: 100% (3/3), done.
+root@ubuntu:~$ cd du-an-moi-clone
+root@ubuntu:~/du-an-moi-clone$ git remote -v^C
+root@ubuntu:~/du-an-moi-clone$ 
