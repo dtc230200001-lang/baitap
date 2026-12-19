@@ -1,0 +1,122 @@
+root@ubuntu:~/thuc-hanh-merge$ git add README.md
+root@ubuntu:~/thuc-hanh-merge$ git commit -m "Khoi tao du an voi README.md"
+[main (root-commit) befe56f] Khoi tao du an voi README.md
+ 1 file changed, 1 insertion(+)
+ create mode 100644 README.md
+root@ubuntu:~/thuc-hanh-merge$ git checkout -b feature-cart
+Switched to a new branch 'feature-cart'
+root@ubuntu:~/thuc-hanh-merge$ echo "function themVaoGio() { return true; }" > cart.js
+root@ubuntu:~/thuc-hanh-merge$ git add cart.js
+root@ubuntu:~/thuc-hanh-merge$ git commit -m "feat: Them logic them san pham vao gio hang"
+[feature-cart 8c488a2] feat: Them logic them san pham vao gio hang
+ 1 file changed, 1 insertion(+)
+ create mode 100644 cart.js
+root@ubuntu:~/thuc-hanh-merge$ echo "// Cap nhat giao dien gio hang" >> cart.js
+root@ubuntu:~/thuc-hanh-merge$ git commit -am "feat: Cap nhat giao dien hien thi gio hang"
+[feature-cart a2551f7] feat: Cap nhat giao dien hien thi gio hang
+ 1 file changed, 1 insertion(+)
+root@ubuntu:~/thuc-hanh-merge$ git checkout main
+Switched to branch 'main'
+root@ubuntu:~/thuc-hanh-merge$ git merge feature-cart
+Updating befe56f..a2551f7
+Fast-forward
+ cart.js | 2 ++
+ 1 file changed, 2 insertions(+)
+ create mode 100644 cart.js
+root@ubuntu:~/thuc-hanh-merge$ git branch --merged
+  feature-cart
+* main
+root@ubuntu:~/thuc-hanh-merge$ git branch -d feature-cart
+Deleted branch feature-cart (was a2551f7).
+root@ubuntu:~/thuc-hanh-merge$ git checkout -b feature-checkout
+Switched to a new branch 'feature-checkout'
+root@ubuntu:~/thuc-hanh-merge$ echo "function thanhToan() { return 'success'; }" > checkout.js
+root@ubuntu:~/thuc-hanh-merge$ git add checkout.js
+root@ubuntu:~/thuc-hanh-merge$ git commit -m "feat: Phat trien module thanh toan don hang"
+[feature-checkout 77d17ce] feat: Phat trien module thanh toan don hang
+ 1 file changed, 1 insertion(+)
+ create mode 100644 checkout.js
+root@ubuntu:~/thuc-hanh-merge$ git checkout main
+Switched to branch 'main'
+root@ubuntu:~/thuc-hanh-merge$ git merge --no-ff feature-checkout -m "merge: Hop nhat tinh nang checkout vao main"
+Merge made by the 'ort' strategy.
+ checkout.js | 1 +
+ 1 file changed, 1 insertion(+)
+ create mode 100644 checkout.js
+root@ubuntu:~/thuc-hanh-merge$ git log --oneline --graph --decorate
+ git branch -d feature-checkout
+*   e9585ef (HEAD -> main) merge: Hop nhat tinh nang checkout vao main
+|\  
+| * 77d17ce (feature-checkout) feat: Phat trien module thanh toan don hang
+|/  
+* a2551f7 feat: Cap nhat giao dien hien thi gio hang
+* 8c488a2 feat: Them logic them san pham vao gio hang
+* befe56f Khoi tao du an voi README.md
+Deleted branch feature-checkout (was 77d17ce).
+root@ubuntu:~/thuc-hanh-merge$ git checkout -b feature-notification
+Switched to a new branch 'feature-notification'
+root@ubuntu:~/thuc-hanh-merge$ echo "Thong bao don hang" > notify.js
+root@ubuntu:~/thuc-hanh-merge$ git add notify.js
+root@ubuntu:~/thuc-hanh-merge$ git commit -m "feat: Phat trien chuc nang thong bao"
+[feature-notification 5aed64e] feat: Phat trien chuc nang thong bao
+ 1 file changed, 1 insertion(+)
+ create mode 100644 notify.js
+root@ubuntu:~/thuc-hanh-merge$ git push origin --delete feature-notification
+fatal: 'origin' does not appear to be a git repository
+fatal: Could not read from remote repository.
+
+Please make sure you have the correct access rights
+and the repository exists.
+root@ubuntu:~/thuc-hanh-merge$ git fetch -p
+root@ubuntu:~/thuc-hanh-merge$ git branch -a
+* feature-notification
+  main
+root@ubuntu:~/thuc-hanh-merge$ git checkout main
+Switched to branch 'main'
+root@ubuntu:~/thuc-hanh-merge$ git branch -D feature-notification
+Deleted branch feature-notification (was 5aed64e).
+root@ubuntu:~/thuc-hanh-merge$ git checkout -b feature-search
+Switched to a new branch 'feature-search'
+root@ubuntu:~/thuc-hanh-merge$ echo "Tim kiem san pham" > search.js
+root@ubuntu:~/thuc-hanh-merge$ git add search.js
+root@ubuntu:~/thuc-hanh-merge$ git commit -m "feat: Add search feature"
+[feature-search 0816124] feat: Add search feature
+ 1 file changed, 1 insertion(+)
+ create mode 100644 search.js
+root@ubuntu:~/thuc-hanh-merge$ git checkout main
+Switched to branch 'main'
+root@ubuntu:~/thuc-hanh-merge$ echo "Ghi chu he thong" >> README.md
+root@ubuntu:~/thuc-hanh-merge$ git commit -am "docs: Update README on main"
+[main 6d0d197] docs: Update README on main
+ 1 file changed, 1 insertion(+)
+root@ubuntu:~/thuc-hanh-merge$ git merge feature-search -m "merge: Integrate search feature"
+Merge made by the 'ort' strategy.
+ search.js | 1 +
+ 1 file changed, 1 insertion(+)
+ create mode 100644 search.js
+root@ubuntu:~/thuc-hanh-merge$ git log --oneline --graph -n 3
+*   071006a (HEAD -> main) merge: Integrate search feature
+|\  
+| * 0816124 (feature-search) feat: Add search feature
+* | 6d0d197 docs: Update README on main
+|/  
+root@ubuntu:~/thuc-hanh-merge$ git branch -d feature-search
+Deleted branch feature-search (was 0816124).
+root@ubuntu:~/thuc-hanh-merge$ git checkout -b test-experiment
+Switched to a new branch 'test-experiment'
+root@ubuntu:~/thuc-hanh-merge$ echo "Kiem thu thuat toan" > test.js
+root@ubuntu:~/thuc-hanh-merge$ git add test.js
+root@ubuntu:~/thuc-hanh-merge$ git commit -m "test: Experimental code"
+[test-experiment 81a21df] test: Experimental code
+ 1 file changed, 1 insertion(+)
+ create mode 100644 test.js
+root@ubuntu:~/thuc-hanh-merge$ git checkout main
+Switched to branch 'main'
+root@ubuntu:~/thuc-hanh-merge$ git branch -d test-experiment
+error: the branch 'test-experiment' is not fully merged.
+If you are sure you want to delete it, run 'git branch -D test-experiment'
+root@ubuntu:~/thuc-hanh-merge$ git branch --no-merged
+  test-experiment
+root@ubuntu:~/thuc-hanh-merge$ git branch -D test-experiment
+Deleted branch test-experiment (was 81a21df).
+root@ubuntu:~/thuc-hanh-merge$ 
