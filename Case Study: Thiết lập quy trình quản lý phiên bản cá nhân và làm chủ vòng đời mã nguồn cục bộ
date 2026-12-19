@@ -1,0 +1,137 @@
+root@ubuntu:~$ mkdir personal-data-processor
+root@ubuntu:~$ cd personal-data-processor
+root@ubuntu:~/personal-data-processor$ git init
+hint: Using 'master' as the name for the initial branch. This default branch name
+hint: is subject to change. To configure the initial branch name to use in all
+hint: of your new repositories, which will suppress this warning, call:
+hint: 
+hint:   git config --global init.defaultBranch <name>
+hint: 
+hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+hint: 'development'. The just-created branch can be renamed via this command:
+hint: 
+hint:   git branch -m <name>
+Initialized empty Git repository in /root/personal-data-processor/.git/
+root@ubuntu:~/personal-data-processor$ git branch -M main
+root@ubuntu:~/personal-data-processor$ git config --local user.name "Nguyen Van A"
+root@ubuntu:~/personal-data-processor$ git config --local user.email "nguyenvana@example.com"
+root@ubuntu:~/personal-data-processor$ git config --local --list
+core.repositoryformatversion=0
+core.filemode=true
+core.bare=false
+core.logallrefupdates=true
+user.name=Nguyen Van A
+user.email=nguyenvana@example.com
+root@ubuntu:~/personal-data-processor$ cat << 'EOF' > .gitignore
+> .venv/
+> venv/
+> __pycache__/
+> *.pyc
+> *.log
+> temp/
+> output/
+> .env
+> secrets.json
+> EOF
+root@ubuntu:~/personal-data-processor$ git add .gitignore
+root@ubuntu:~/personal-data-processor$ git commit -m "chore: Khoi tao tep .gitignore loai tru tep tam va moi truong ao"
+[main (root-commit) 7225385] chore: Khoi tao tep .gitignore loai tru tep tam va moi truong ao
+ 1 file changed, 10 insertions(+)
+ create mode 100644 .gitignore
+root@ubuntu:~/personal-data-processor$ cat << 'EOF' > data_processor.py
+> def process_data(raw_numbers):
+> if not raw_numbers:
+> return []
+>   return [n * 2 for n in raw_numbers]
+> if __name__ == "__main__":
+>  sample = [1, 2, 3, 4]
+> print("Ket qua:", process_data(sample))
+> EOF
+root@ubuntu:~/personal-data-processor$ echo "API_KEY=secret_key_123456" > .env
+root@ubuntu:~/personal-data-processor$ git status
+On branch main
+Untracked files:
+  (use "git add <file>..." to include in what will be committed)
+        data_processor.py
+
+nothing added to commit but untracked files present (use "git add" to track)
+root@ubuntu:~/personal-data-processor$ git add data_processor.py
+root@ubuntu:~/personal-data-processor$ git commit -m "feat: Xay dung ham process_data nhan doi gia tri chuoi so"
+[main 99bbb8d] feat: Xay dung ham process_data nhan doi gia tri chuoi so
+ 1 file changed, 8 insertions(+)
+ create mode 100644 data_processor.py
+root@ubuntu:~/personal-data-processor$ cat << 'EOF' > README.md
+> Module xu ly va tinh toan du lieu ca nhan.
+> EOF
+root@ubuntu:~/personal-data-processor$ git add README.md
+root@ubuntu:~/personal-data-processor$ git commit --amend -m "feat: Xay dung ham process_data kem theo README huong dan"
+[main 73ee8d3] feat: Xay dung ham process_data kem theo README huong dan
+ Date: Sat Dec 19 15:36:56 2026 +0000
+ 2 files changed, 9 insertions(+)
+ create mode 100644 README.md
+ create mode 100644 data_processor.py
+root@ubuntu:~/personal-data-processor$ git log --oneline
+73ee8d3 (HEAD -> main) feat: Xay dung ham process_data kem theo README huong dan
+7225385 chore: Khoi tao tep .gitignore loai tru tep tam va moi truong ao
+root@ubuntu:~/personal-data-processor$ cat << 'EOF' >> data_processor.py
+> def broken_logic():
+> raise SystemError("Loi nghiem trong")
+> EOF
+root@ubuntu:~/personal-data-processor$ git diff
+diff --git a/data_processor.py b/data_processor.py
+index e4e1414..a01320c 100644
+--- a/data_processor.py
++++ b/data_processor.py
+@@ -6,3 +6,5 @@ return []
+ if __name__ == "__main__":
+  sample = [1, 2, 3, 4]
+ print("Ket qua:", process_data(sample))
++def broken_logic():
++raise SystemError("Loi nghiem trong")
+root@ubuntu:~/personal-data-processor$ git add data_processor.py
+root@ubuntu:~/personal-data-processor$ git diff --staged
+diff --git a/data_processor.py b/data_processor.py
+index e4e1414..a01320c 100644
+--- a/data_processor.py
++++ b/data_processor.py
+@@ -6,3 +6,5 @@ return []
+ if __name__ == "__main__":
+  sample = [1, 2, 3, 4]
+ print("Ket qua:", process_data(sample))
++def broken_logic():
++raise SystemError("Loi nghiem trong")
+root@ubuntu:~/personal-data-processor$ git restore --staged data_processor.py
+root@ubuntu:~/personal-data-processor$ git restore data_processor.py
+root@ubuntu:~/personal-data-processor$ git status
+On branch main
+nothing to commit, working tree clean
+root@ubuntu:~/personal-data-processor$ cat << 'EOF' >> data_processor.py
+> def filter_even_numbers(numbers):
+>  pass
+> EOF
+root@ubuntu:~/personal-data-processor$ git stash push -m "wip: dang viet do ham filter_even_numbers"
+Saved working directory and index state On main: wip: dang viet do ham filter_even_numbers
+root@ubuntu:~/personal-data-processor$ git status
+On branch main
+nothing to commit, working tree clean
+root@ubuntu:~/personal-data-processor$ git stash list
+stash@{0}: On main: wip: dang viet do ham filter_even_numbers
+root@ubuntu:~/personal-data-processor$ git stash pop
+On branch main
+Changes not staged for commit:
+  (use "git add <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard changes in working directory)
+        modified:   data_processor.py
+
+no changes added to commit (use "git add" and/or "git commit -a")
+Dropped refs/stash@{0} (d38246e10b7db617d99c514e3bc247b96fd55d86)
+root@ubuntu:~/personal-data-processor$ git status
+On branch main
+Changes not staged for commit:
+  (use "git add <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard changes in working directory)
+        modified:   data_processor.py
+
+no changes added to commit (use "git add" and/or "git commit -a")
+root@ubuntu:~/personal-data-processor$ ^C
+root@ubuntu:~/personal-data-processor$ 
