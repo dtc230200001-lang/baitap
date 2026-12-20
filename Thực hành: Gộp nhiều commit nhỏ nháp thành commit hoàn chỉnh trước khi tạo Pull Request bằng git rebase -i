@@ -1,0 +1,98 @@
+root@ubuntu:~$ git config --global user.name "Nguyen Van A"
+root@ubuntu:~$ git config --global user.email "nguyenvana@example.com"
+root@ubuntu:~$ git config --global init.defaultBranch main
+root@ubuntu:~$ git config --global core.editor "nano"
+root@ubuntu:~$ mkdir thuc-hanh-squash
+root@ubuntu:~$ cd thuc-hanh-squash
+root@ubuntu:~/thuc-hanh-squash$ git init
+Initialized empty Git repository in /root/thuc-hanh-squash/.git/
+root@ubuntu:~/thuc-hanh-squash$ echo "# He thong quan ly ban hang" > README.md
+root@ubuntu:~/thuc-hanh-squash$ git add README.md
+root@ubuntu:~/thuc-hanh-squash$ git commit -m "chore: Khoi tao du an voi README.md"
+[main (root-commit) 3660cd7] chore: Khoi tao du an voi README.md
+ 1 file changed, 1 insertion(+)
+ create mode 100644 README.md
+root@ubuntu:~/thuc-hanh-squash$ git checkout -b feature-order
+Switched to a new branch 'feature-order'
+root@ubuntu:~/thuc-hanh-squash$ cat << 'EOF' > order.js
+> class OrderService {
+> constructor() {
+> this.items = [];
+>   }
+> }
+> EOF
+root@ubuntu:~/thuc-hanh-squash$ git add order.js
+root@ubuntu:~/thuc-hanh-squash$ git commit -m "wip: bat dau tao order service"
+[feature-order 3adb575] wip: bat dau tao order service
+ 1 file changed, 5 insertions(+)
+ create mode 100644 order.js
+root@ubuntu:~/thuc-hanh-squash$ cat << 'EOF' >> order.js
+> OrderService.prototype.addItem = function(item) {
+> this.items.push(item);
+> };
+> EOF
+root@ubuntu:~/thuc-hanh-squash$ git commit -am "feat: bo sung ham addItem"
+[feature-order 9428cf0] feat: bo sung ham addItem
+ 1 file changed, 4 insertions(+)
+root@ubuntu:~/thuc-hanh-squash$ echo "// sua comment va format code" >> order.js
+root@ubuntu:~/thuc-hanh-squash$ git commit -am "fix syntax error"
+[feature-order 42727d1] fix syntax error
+ 1 file changed, 1 insertion(+)
+root@ubuntu:~/thuc-hanh-squash$ cat << 'EOF' >> order.js
+> OrderService.prototype.calculateTotal = function() {
+>  return this.items.reduce((total, item) => total + item.price, 0);
+> };
+> EOF
+root@ubuntu:~/thuc-hanh-squash$ git commit -am "feat: bo sung ham calculateTotal"
+[feature-order 5a502c5] feat: bo sung ham calculateTotal
+ 1 file changed, 4 insertions(+)
+root@ubuntu:~/thuc-hanh-squash$ echo "console.log('DEBUG: test order service');" >> order.js
+root@ubuntu:~/thuc-hanh-squash$ git commit -am "test console log"
+[feature-order 87f7986] test console log
+ 1 file changed, 1 insertion(+)
+root@ubuntu:~/thuc-hanh-squash$ git log --oneline
+87f7986 (HEAD -> feature-order) test console log
+5a502c5 feat: bo sung ham calculateTotal
+42727d1 fix syntax error
+9428cf0 feat: bo sung ham addItem
+3adb575 wip: bat dau tao order service
+3660cd7 (main) chore: Khoi tao du an voi README.md
+root@ubuntu:~/thuc-hanh-squash$ git rebase -i HEAD~5
+Successfully rebased and updated refs/heads/feature-order.
+root@ubuntu:~/thuc-hanh-squash$ git rebase -i HEAD~5
+Successfully rebased and updated refs/heads/feature-order.
+root@ubuntu:~/thuc-hanh-squash$ pick <hash_1> wip: bat dau tao order service
+bash: hash_1: No such file or directory
+root@ubuntu:~/thuc-hanh-squash$ squash <hash_2> feat: bo sung ham addItem
+bash: hash_2: No such file or directory
+root@ubuntu:~/thuc-hanh-squash$ fixup <hash_3> fix syntax error
+bash: hash_3: No such file or directory
+root@ubuntu:~/thuc-hanh-squash$ squash <hash_4> feat: bo sung ham calculateTotal
+bash: hash_4: No such file or directory
+root@ubuntu:~/thuc-hanh-squash$ fixup <hash_5> test console log
+bash: hash_5: No such file or directory
+root@ubuntu:~/thuc-hanh-squash$ feat: Xay dung module OrderService quan ly don hang
+feat:: command not found
+root@ubuntu:~/thuc-hanh-squash$ - Khoi tao lop OrderService luu tru danh sach mat hang
+-: command not found
+root@ubuntu:~/thuc-hanh-squash$ - Bo sung phuong thuc addItem de them san pham vao don
+-: command not found
+root@ubuntu:~/thuc-hanh-squash$ - Bo sung phuong thuc calculateTotal de tinh tong tien don hang
+-: command not found
+root@ubuntu:~/thuc-hanh-squash$ git log --oneline
+87f7986 (HEAD -> feature-order) test console log
+5a502c5 feat: bo sung ham calculateTotal
+42727d1 fix syntax error
+9428cf0 feat: bo sung ham addItem
+3adb575 wip: bat dau tao order service
+3660cd7 (main) chore: Khoi tao du an voi README.md
+root@ubuntu:~/thuc-hanh-squash$ git log -1 --stat
+commit 87f7986e54c9a1067d38be83a6adec12a64aa1bc (HEAD -> feature-order)
+Author: Nguyen Van A <nguyenvana@example.com>
+Date:   Sun Dec 20 16:27:24 2026 +0000
+
+    test console log
+
+ order.js | 1 +
+ 1 file changed, 1 insertion(+)
+root@ubuntu:~/thuc-hanh-squash$ 
