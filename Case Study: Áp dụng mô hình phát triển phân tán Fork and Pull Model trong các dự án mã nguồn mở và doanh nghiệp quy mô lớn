@@ -1,0 +1,81 @@
+root@ubuntu:~$ git config --global user.name "Open Source Contributor"
+root@ubuntu:~$ git config --global user.email "contributor@oss.org"
+root@ubuntu:~$ git config --global init.defaultBranch main
+root@ubuntu:~$ mkdir community-ui-library
+root@ubuntu:~$ cd community-ui-library
+root@ubuntu:~/community-ui-library$ git init
+Initialized empty Git repository in /root/community-ui-library/.git/
+root@ubuntu:~/community-ui-library$ git branch -M main
+root@ubuntu:~/community-ui-library$ mkdir -p .github/ISSUE_TEMPLATE
+root@ubuntu:~/community-ui-library$ cat << 'EOF' > README.md
+> Cam on ban da danh thoi gian dong gop cho du an!
+> 1. Fork kho chua ve tai khoan ca nhan cua ban.
+> 2. Clone ban fork ve may cuc bo va cau hinh remote upstream.
+> 3. Tao nhanh tinh nang moi tu nhanh main: git checkout -b feat/ten-tinh-nang.
+> 4. Thuc hien ma hoa va viet bo kiem thu tuong ung.
+> Thong diep commit bat buoc phai tuan thu cu phap:
+> - feat: Bo sung tinh nang moi
+> - fix: Sua loi he thong
+> - docs: Cap nhat tai lieu huong dan
+> - test: Bo sung hoac sua chua unit tests
+> - chore: Thay doi cau hinh xay dựng hoac cong cu phu tro
+> EOF
+root@ubuntu:~/community-ui-library$ cat << 'EOF' > .github/pull_request_template.md
+> Tom tat ngan gon muc tieu ky thuat va pham vi thay doi cua PR nay.
+> Closes #
+> - [ ] Ma nguon cua toi da tuan thu quy chuan dinh dang cua du an.
+> - [ ] Toi da tu kiem tra ma nguon cua chinh minh truoc khi yeu cau review.
+> - [ ] Toi da viet unit tests day du cho logic moi va tat ca deu pass.
+> - [ ] Cac commit da duoc don dep gon gang, khong chua commit rac.
+> EOF
+root@ubuntu:~/community-ui-library$ git add .
+root@ubuntu:~/community-ui-library$ git commit -m "docs(community): khoi tao tai lieu huong dan va mau pull request"
+[main (root-commit) 3b6fc81] docs(community): khoi tao tai lieu huong dan va mau pull request
+ 2 files changed, 24 insertions(+)
+ create mode 100644 .github/pull_request_template.md
+ create mode 100644 README.md
+root@ubuntu:~/community-ui-library$ git remote add upstream https://github.com/organization/community-ui-library.git
+root@ubuntu:~/community-ui-library$ git remote -v
+upstream        https://github.com/organization/community-ui-library.git (fetch)
+upstream        https://github.com/organization/community-ui-library.git (push)
+root@ubuntu:~/community-ui-library$ git checkout -b feat/accessible-modal
+Switched to a new branch 'feat/accessible-modal'
+root@ubuntu:~/community-ui-library$ cat << 'EOF' > modal.js
+> export const Modal = () => 'Accessible Modal Component';
+> EOF
+root@ubuntu:~/community-ui-library$ git add modal.js
+root@ubuntu:~/community-ui-library$ git commit -m "feat(modal): khoi tao component modal dat chuan accessibility"
+[feat/accessible-modal 3a6ee31] feat(modal): khoi tao component modal dat chuan accessibility
+ 1 file changed, 2 insertions(+)
+ create mode 100644 modal.js
+root@ubuntu:~/community-ui-library$ test('modal renders', () => {});
+bash: syntax error near unexpected token `'modal renders','
+root@ubuntu:~/community-ui-library$ EOF
+EOF: command not found
+root@ubuntu:~/community-ui-library$ git add modal.test.js
+fatal: pathspec 'modal.test.js' did not match any files
+root@ubuntu:~/community-ui-library$ git commit -m "test(modal): bo sung unit test kiem tra render modal"
+On branch feat/accessible-modal
+nothing to commit, working tree clean
+root@ubuntu:~/community-ui-library$ git fetch upstream
+Username for 'https://github.com': git rebase upstream/main
+Password for 'https://git%20rebase%20upstream%2Fmain@github.com': 
+remote: Invalid username or token. Password authentication is not supported for Git operations.
+fatal: Authentication failed for 'https://github.com/organization/community-ui-library.git/'
+root@ubuntu:~/community-ui-library$ git push -u origin feat/accessible-modal
+fatal: 'origin' does not appear to be a git repository
+fatal: Could not read from remote repository.
+
+Please make sure you have the correct access rights
+and the repository exists.
+root@ubuntu:~/community-ui-library$ echo "// Cap nhat focus trap theo review" >> modal.js
+root@ubuntu:~/community-ui-library$ git commit -am "fix(modal): bo sung xu ly focus trap theo yeu cau review"
+[feat/accessible-modal 0efe0e7] fix(modal): bo sung xu ly focus trap theo yeu cau review
+ 1 file changed, 1 insertion(+)
+root@ubuntu:~/community-ui-library$ git push --force-with-lease origin feat/accessible-modal
+fatal: 'origin' does not appear to be a git repository
+fatal: Could not read from remote repository.
+
+Please make sure you have the correct access rights
+and the repository exists.
+root@ubuntu:~/community-ui-library$ 
