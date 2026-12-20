@@ -1,0 +1,50 @@
+root@ubuntu:~$ git config --global user.name "Nguyen Van A"
+root@ubuntu:~$ git config --global user.email "nguyenvana@example.com"
+root@ubuntu:~$ git config --global init.defaultBranch main
+root@ubuntu:~$ git clone https://github.com/tai-khoan-ca-nhan/du-an-thuc-hanh.git
+Cloning into 'du-an-thuc-hanh'...
+Username for 'https://github.com': cd du-an-thuc-hanh
+Password for 'https://cd%20du-an-thuc-hanh@github.com': 
+remote: Invalid username or token. Password authentication is not supported for Git operations.
+fatal: Authentication failed for 'https://github.com/tai-khoan-ca-nhan/du-an-thuc-hanh.git/'
+root@ubuntu:~$ git remote add upstream https://github.com/to-chuc-goc/du-an-thuc-hanh.git
+fatal: not a git repository (or any of the parent directories): .git
+root@ubuntu:~$ git remote -v
+fatal: not a git repository (or any of the parent directories): .git
+root@ubuntu:~$ git remote show upstream
+fatal: not a git repository (or any of the parent directories): .git
+root@ubuntu:~$ git fetch upstream
+fatal: not a git repository (or any of the parent directories): .git
+root@ubuntu:~$ git log HEAD..upstream/main --oneline
+fatal: not a git repository (or any of the parent directories): .git
+root@ubuntu:~$ git diff main upstream/main
+error: Could not access 'main'
+root@ubuntu:~$ git checkout main
+fatal: not a git repository (or any of the parent directories): .git
+root@ubuntu:~$ git merge upstream/main
+fatal: not a git repository (or any of the parent directories): .git
+root@ubuntu:~$ git push origin main
+fatal: not a git repository (or any of the parent directories): .git
+root@ubuntu:~$ git checkout feature-payment
+fatal: not a git repository (or any of the parent directories): .git
+root@ubuntu:~$ git rebase upstream/main
+fatal: not a git repository (or any of the parent directories): .git
+root@ubuntu:~$ git push --force-with-lease origin feature-payment
+fatal: not a git repository (or any of the parent directories): .git
+root@ubuntu:~$ git remote remove upstream
+fatal: not a git repository (or any of the parent directories): .git
+root@ubuntu:~$ git remote -v
+fatal: not a git repository (or any of the parent directories): .git
+root@ubuntu:~$ git remote add upstream git@github.com:to-chuc-goc/du-an-thuc-hanh.git
+fatal: not a git repository (or any of the parent directories): .git
+root@ubuntu:~$ git remote -v
+fatal: not a git repository (or any of the parent directories): .git
+root@ubuntu:~$ git fetch upstream
+fatal: not a git repository (or any of the parent directories): .git
+root@ubuntu:~$ git checkout main
+fatal: not a git repository (or any of the parent directories): .git
+root@ubuntu:~$ git merge upstream/main
+fatal: not a git repository (or any of the parent directories): .git
+root@ubuntu:~$ git push origin main
+fatal: not a git repository (or any of the parent directories): .git
+root@ubuntu:~$ 
