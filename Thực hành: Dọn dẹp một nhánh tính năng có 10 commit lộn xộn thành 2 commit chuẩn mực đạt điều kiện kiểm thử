@@ -1,0 +1,214 @@
+root@ubuntu:~$ git config --global user.name "Nguyen Van A"
+root@ubuntu:~$ git config --global user.email "nguyenvana@example.com"
+root@ubuntu:~$ git config --global init.defaultBranch main
+root@ubuntu:~$ git config --global core.editor "nano"
+root@ubuntu:~$ mkdir thuc-hanh-clean-10-commits
+root@ubuntu:~$ cd thuc-hanh-clean-10-commits
+root@ubuntu:~/thuc-hanh-clean-10-commits$ git init
+Initialized empty Git repository in /root/thuc-hanh-clean-10-commits/.git/
+root@ubuntu:~/thuc-hanh-clean-10-commits$ echo "# Du an quan ly khuyen mai" > README.md
+root@ubuntu:~/thuc-hanh-clean-10-commits$ git add README.md
+root@ubuntu:~/thuc-hanh-clean-10-commits$ git commit -m "chore: Khoi tao du an ban dau"
+[main (root-commit) 4531048] chore: Khoi tao du an ban dau
+ 1 file changed, 1 insertion(+)
+ create mode 100644 README.md
+root@ubuntu:~/thuc-hanh-clean-10-commits$ git checkout -b feature-discount
+Switched to a new branch 'feature-discount'
+root@ubuntu:~/thuc-hanh-clean-10-commits$ cat << 'EOF' > discount.js
+> function calculateDiscount(price, rate) {
+> return price * rate;
+> }
+> module.exports = { calculateDiscount };
+> EOF
+root@ubuntu:~/thuc-hanh-clean-10-commits$ git add discount.js
+root@ubuntu:~/thuc-hanh-clean-10-commits$ git commit -m "wip: khoi tao ham calculateDiscount"
+[feature-discount be7de80] wip: khoi tao ham calculateDiscount
+ 1 file changed, 6 insertions(+)
+ create mode 100644 discount.js
+root@ubuntu:~/thuc-hanh-clean-10-commits$ cat << 'EOF' > discount.js
+> function calculateDiscount(price, rate) {
+> console.log("DEBUG price:", price, "rate:", rate);
+> return price * rate;
+> }
+> module.exports = { calculateDiscount };
+> EOF
+root@ubuntu:~/thuc-hanh-clean-10-commits$ git commit -am "debug: in bien ra console"
+[feature-discount 9757589] debug: in bien ra console
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+root@ubuntu:~/thuc-hanh-clean-10-commits$ cat << 'EOF' > discount.js
+> function calculateDiscount(price, rate) {
+> console.log("DEBUG price:", price, "rate:", rate);
+> if (price < 0 || rate < 0) return 0;
+> return price * rate;
+> }
+> module.exports = { calculateDiscount };
+> EOF
+root@ubuntu:~/thuc-hanh-clean-10-commits$ git commit -am "fix: kiem tra gia am"
+[feature-discount 4efb797] fix: kiem tra gia am
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+root@ubuntu:~/thuc-hanh-clean-10-commits$ echo "// Chu thich tinh toan giam gia" >> discount.js
+root@ubuntu:~/thuc-hanh-clean-10-commits$ git commit -am "typo: sua chu thich code"
+[feature-discount 8859d07] typo: sua chu thich code
+ 1 file changed, 1 insertion(+)
+root@ubuntu:~/thuc-hanh-clean-10-commits$ echo "Ghi chu tam thoi" > temp-notes.tmp
+root@ubuntu:~/thuc-hanh-clean-10-commits$ git add temp-notes.tmp
+root@ubuntu:~/thuc-hanh-clean-10-commits$ git commit -m "temp: ghi chu nhap chua phan loai"
+[feature-discount ca8b8a8] temp: ghi chu nhap chua phan loai
+ 1 file changed, 1 insertion(+)
+ create mode 100644 temp-notes.tmp
+root@ubuntu:~/thuc-hanh-clean-10-commits$ cat << 'EOF' >> discount.js
+> function applyVoucher(price, code) {
+> if (code === "SALE10") return price * 0.9;
+> return price;
+> }
+> module.exports = { calculateDiscount, applyVoucher };
+> EOF
+root@ubuntu:~/thuc-hanh-clean-10-commits$ git commit -am "feat: bo sung ham applyVoucher"
+[feature-discount d9a6563] feat: bo sung ham applyVoucher
+ 1 file changed, 6 insertions(+)
+root@ubuntu:~/thuc-hanh-clean-10-commits$ cat << 'EOF' > discount.js
+> function calculateDiscount(price, rate) {
+>   console.log("DEBUG price:", price, "rate:", rate);
+>  if (price < 0 || rate < 0) return 0;
+> return price * rate;
+> }
+> function applyVoucher(price, code) {
+> console.log("DEBUG voucher:", code);
+>  if (code === "SALE10") return price * 0.9;
+> return price;
+> }
+> module.exports = { calculateDiscount, applyVoucher };
+> EOF
+root@ubuntu:~/thuc-hanh-clean-10-commits$ git commit -am "debug: in log voucher"
+[feature-discount 6c1000f] debug: in log voucher
+ 1 file changed, 7 insertions(+), 8 deletions(-)
+root@ubuntu:~/thuc-hanh-clean-10-commits$ cat << 'EOF' > discount.js
+> function calculateDiscount(price, rate) {
+> if (price < 0 || rate < 0) return 0;
+> return price * rate;
+> }
+> function applyVoucher(price, code) {
+> if (!code) return price;
+> if (code === "SALE10") return price * 0.9;
+> return price;
+> }
+> module.exports = { calculateDiscount, applyVoucher };
+> EOF
+root@ubuntu:~/thuc-hanh-clean-10-commits$ git commit -am "fix: xu ly voucher rong va bo log debug"
+[feature-discount 7708fa6] fix: xu ly voucher rong va bo log debug
+ 1 file changed, 6 insertions(+), 6 deletions(-)
+root@ubuntu:~/thuc-hanh-clean-10-commits$ cat << 'EOF' > test.js
+> const { calculateDiscount, applyVoucher } = require('./discount');
+> function runTests() {
+> let passed = true;
+>   if (calculateDiscount(100, 0.2) !== 20) {
+>     console.error("FAIL: calculateDiscount tinh sai gia tri");
+> passed = false;
+> }
+> if (calculateDiscount(-100, 0.2) !== 0) {
+> console.error("FAIL: calculateDiscount chua xu ly gia am");
+> passed = false;
+> }
+>   if (applyVoucher(100, "SALE10") !== 90) {
+> console.error("FAIL: applyVoucher giam sai phan tram");
+> passed = false;
+>  }
+> if (applyVoucher(100, null) !== 100) {
+> console.error("FAIL: applyVoucher chua xu ly gia tri null");
+> passed = false;
+>   }
+> if (passed) {
+> console.log("TEST PASSED: Toan bo cac ca kiem thu deu dat chuan!");
+> process.exit(0);
+> } else {
+>  console.error("TEST FAILED: Phat hien ca kiem thu that bai!");
+>  process.exit(1);
+>   }
+> }
+> runTests();
+> EOF
+root@ubuntu:~/thuc-hanh-clean-10-commits$ git add test.js
+root@ubuntu:~/thuc-hanh-clean-10-commits$ git commit -m "test: viet bo test cho discount va voucher"
+[feature-discount 9854905] test: viet bo test cho discount va voucher
+ 1 file changed, 42 insertions(+)
+ create mode 100644 test.js
+root@ubuntu:~/thuc-hanh-clean-10-commits$ cat << 'EOF' > guide.md
+> - calculateDiscount(price, rate): Tinh so tien giam theo ty le.
+> - applyVoucher(price, code): Ap dung ma voucher neu hop le.
+> EOF
+root@ubuntu:~/thuc-hanh-clean-10-commits$ git add guide.md
+root@ubuntu:~/thuc-hanh-clean-10-commits$ git commit -m "docs: huong dan su dung module"
+[feature-discount a62cc5f] docs: huong dan su dung module
+ 1 file changed, 3 insertions(+)
+ create mode 100644 guide.md
+root@ubuntu:~/thuc-hanh-clean-10-commits$ git log --oneline -10
+a62cc5f (HEAD -> feature-discount) docs: huong dan su dung module
+9854905 test: viet bo test cho discount va voucher
+7708fa6 fix: xu ly voucher rong va bo log debug
+6c1000f debug: in log voucher
+d9a6563 feat: bo sung ham applyVoucher
+ca8b8a8 temp: ghi chu nhap chua phan loai
+8859d07 typo: sua chu thich code
+4efb797 fix: kiem tra gia am
+9757589 debug: in bien ra console
+be7de80 wip: khoi tao ham calculateDiscount
+root@ubuntu:~/thuc-hanh-clean-10-commits$ node test.js
+Command 'node' not found, but can be installed with:
+apt install nodejs
+root@ubuntu:~/thuc-hanh-clean-10-commits$ git rebase -i HEAD~10
+Successfully rebased and updated refs/heads/feature-discount.
+root@ubuntu:~/thuc-hanh-clean-10-commits$ reword <hash_1> wip: khoi tao ham calculateDiscount
+bash: hash_1: No such file or directory
+root@ubuntu:~/thuc-hanh-clean-10-commits$ fixup <hash_2> debug: in bien ra console
+bash: hash_2: No such file or directory
+root@ubuntu:~/thuc-hanh-clean-10-commits$ fixup <hash_3> fix: kiem tra gia am
+bash: hash_3: No such file or directory
+root@ubuntu:~/thuc-hanh-clean-10-commits$ fixup <hash_4> typo: sua chu thich code
+bash: hash_4: No such file or directory
+root@ubuntu:~/thuc-hanh-clean-10-commits$ drop <hash_5> temp: ghi chu nhap chua phan loai
+bash: hash_5: No such file or directory
+root@ubuntu:~/thuc-hanh-clean-10-commits$ squash <hash_6> feat: bo sung ham applyVoucher
+bash: hash_6: No such file or directory
+root@ubuntu:~/thuc-hanh-clean-10-commits$ fixup <hash_7> debug: in log voucher
+bash: hash_7: No such file or directory
+root@ubuntu:~/thuc-hanh-clean-10-commits$ fixup <hash_8> fix: xu ly voucher rong va bo log debug
+bash: hash_8: No such file or directory
+root@ubuntu:~/thuc-hanh-clean-10-commits$ reword <hash_9> test: viet bo test cho discount va voucher
+bash: hash_9: No such file or directory
+root@ubuntu:~/thuc-hanh-clean-10-commits$ fixup <hash_10> docs: huong dan su dung module
+bash: hash_10: No such file or directory
+root@ubuntu:~/thuc-hanh-clean-10-commits$ feat: Xay dung module tinh toan gia va ap dung ma giam gia
+feat:: command not found
+root@ubuntu:~/thuc-hanh-clean-10-commits$ - Trien khai ham calculateDiscount tinh toan phan tram va xu ly gia tri am
+-: command not found
+root@ubuntu:~/thuc-hanh-clean-10-commits$ - Bo sung ham applyVoucher ho tro ap dung ma khuyen mai hop le
+-: command not found
+root@ubuntu:~/thuc-hanh-clean-10-commits$ test: Bo sung bo kiem thu tu dong va tai lieu huong dan
+Command 'test:' not found, did you mean:
+  command 'testr' from deb python3-testrepository (0.0.20-8)
+  command 'test' from deb coreutils (9.4-3ubuntu6.2)
+  command 'tests' from deb go-bluetooth (5.60-3ubuntu0.24.04.3)
+Try: apt install <deb name>
+root@ubuntu:~/thuc-hanh-clean-10-commits$ - Cung cap kich ban kiem thu tu dong test.js danh gia calculateDiscount va applyVoucher
+-: command not found
+root@ubuntu:~/thuc-hanh-clean-10-commits$ - Bo sung tai lieu huong dan su dung module trong guide.md
+-: command not found
+root@ubuntu:~/thuc-hanh-clean-10-commits$ git log --oneline -2
+a62cc5f (HEAD -> feature-discount) docs: huong dan su dung module
+9854905 test: viet bo test cho discount va voucher
+root@ubuntu:~/thuc-hanh-clean-10-commits$ ls -la
+total 32
+drwx------ 3 root root 4096 Dec 20 17:00 .
+drwx------ 6 root root 4096 Dec 20 17:03 ..
+drwx------ 8 root root 4096 Dec 20 17:01 .git
+-rw------- 1 root root   27 Dec 20 16:44 README.md
+-rw------- 1 root root  281 Dec 20 16:54 discount.js
+-rw------- 1 root root  125 Dec 20 17:00 guide.md
+-rw------- 1 root root   17 Dec 20 16:48 temp-notes.tmp
+-rw------- 1 root root  814 Dec 20 16:59 test.js
+root@ubuntu:~/thuc-hanh-clean-10-commits$ node test.js
+Command 'node' not found, but can be installed with:
+apt install nodejs
+root@ubuntu:~/thuc-hanh-clean-10-commits$ echo "Ma thoat: $?"
+Ma thoat: 127
+root@ubuntu:~/thuc-hanh-clean-10-commits$ 
