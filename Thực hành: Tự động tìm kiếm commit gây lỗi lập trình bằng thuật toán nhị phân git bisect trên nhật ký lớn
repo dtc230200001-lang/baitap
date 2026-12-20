@@ -1,0 +1,143 @@
+root@ubuntu:~$ git config --global user.name "Nguyen Van A"
+root@ubuntu:~$ git config --global user.email "nguyenvana@example.com"
+root@ubuntu:~$ git config --global init.defaultBranch main
+root@ubuntu:~$ mkdir thuc-hanh-bisect
+root@ubuntu:~$ cd thuc-hanh-bisect
+root@ubuntu:~/thuc-hanh-bisect$ git init
+Initialized empty Git repository in /root/thuc-hanh-bisect/.git/
+root@ubuntu:~/thuc-hanh-bisect$ cat << 'EOF' > calc.sh
+> tinh_tong() {
+> local a=$1
+> local b=$2
+> echo $((a + b))
+> }
+> ket_qua=$(tinh_tong 10 20)
+> echo "Ket qua: $ket_qua"
+> EOF
+root@ubuntu:~/thuc-hanh-bisect$ chmod +x calc.sh
+root@ubuntu:~/thuc-hanh-bisect$ git add calc.sh
+root@ubuntu:~/thuc-hanh-bisect$ git commit -m "commit 01: Khoi tao chuong trinh on dinh"
+[main (root-commit) fc201f5] commit 01: Khoi tao chuong trinh on dinh
+ 1 file changed, 9 insertions(+)
+ create mode 100755 calc.sh
+root@ubuntu:~/thuc-hanh-bisect$ for i in $(seq -w 2 16); do
+> if [ "$i" -eq "08" ]; then
+>  sed -i 's/a + b/a - b/' calc.sh
+> echo "# Cap nhat tinh nang tai phien ban $i" >> calc.sh
+> git commit -am "commit $i: Sua doi logic xu ly tinh toan"
+>  else
+> echo "# Ghi chu phat trien phien ban $i" >> calc.sh
+> git commit -am "commit $i: Cap nhat he thong phien ban $i"
+> fi
+> done
+[main 50f5e24] commit 02: Cap nhat he thong phien ban 02
+ 1 file changed, 1 insertion(+)
+[main 42cbcf8] commit 03: Cap nhat he thong phien ban 03
+ 1 file changed, 1 insertion(+)
+[main 36e596a] commit 04: Cap nhat he thong phien ban 04
+ 1 file changed, 1 insertion(+)
+[main 9a88091] commit 05: Cap nhat he thong phien ban 05
+ 1 file changed, 1 insertion(+)
+[main 216dcf6] commit 06: Cap nhat he thong phien ban 06
+ 1 file changed, 1 insertion(+)
+[main f5e05c8] commit 07: Cap nhat he thong phien ban 07
+ 1 file changed, 1 insertion(+)
+[main 73c86c4] commit 08: Sua doi logic xu ly tinh toan
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+[main d0c7fc4] commit 09: Cap nhat he thong phien ban 09
+ 1 file changed, 1 insertion(+)
+[main c1e656c] commit 10: Cap nhat he thong phien ban 10
+ 1 file changed, 1 insertion(+)
+[main ed1ff70] commit 11: Cap nhat he thong phien ban 11
+ 1 file changed, 1 insertion(+)
+[main 17a5f67] commit 12: Cap nhat he thong phien ban 12
+ 1 file changed, 1 insertion(+)
+[main 47b01fa] commit 13: Cap nhat he thong phien ban 13
+ 1 file changed, 1 insertion(+)
+[main 79aef47] commit 14: Cap nhat he thong phien ban 14
+ 1 file changed, 1 insertion(+)
+[main d67a479] commit 15: Cap nhat he thong phien ban 15
+ 1 file changed, 1 insertion(+)
+[main 4d12ed9] commit 16: Cap nhat he thong phien ban 16
+ 1 file changed, 1 insertion(+)
+root@ubuntu:~/thuc-hanh-bisect$ ./calc.sh
+Ket qua: -10
+root@ubuntu:~/thuc-hanh-bisect$ git bisect start
+status: waiting for both good and bad commits
+root@ubuntu:~/thuc-hanh-bisect$ git bisect bad  
+status: waiting for good commit(s), bad commit known
+root@ubuntu:~/thuc-hanh-bisect$ git bisect good HEAD~15 # Commit đầu tiên trong quá khứ hoạt động tốt
+Bisecting: 7 revisions left to test after this (roughly 3 steps)
+[73c86c445cd8711c8ad02f184ca79ae581794431] commit 08: Sua doi logic xu ly tinh toan
+root@ubuntu:~/thuc-hanh-bisect$ ./calc.sh
+Ket qua: -10
+root@ubuntu:~/thuc-hanh-bisect$ git bisect reset
+Previous HEAD position was 73c86c4 commit 08: Sua doi logic xu ly tinh toan
+Switched to branch 'main'
+root@ubuntu:~/thuc-hanh-bisect$ cat << 'EOF' > test.sh
+> output=$(./calc.sh)
+> if [[ "$output" == *"Ket qua: 30"* ]]; then
+> echo "TEST PASS: Ket qua chinh xac"
+>   exit 0
+> else
+>   echo "TEST FAIL: Phat hien loi logic"
+> exit 1
+> fi
+> EOF
+root@ubuntu:~/thuc-hanh-bisect$ chmod +x test.sh
+root@ubuntu:~/thuc-hanh-bisect$ git bisect start
+status: waiting for both good and bad commits
+root@ubuntu:~/thuc-hanh-bisect$ git bisect bad HEAD
+status: waiting for good commit(s), bad commit known
+root@ubuntu:~/thuc-hanh-bisect$ git bisect good HEAD~15
+Bisecting: 7 revisions left to test after this (roughly 3 steps)
+[73c86c445cd8711c8ad02f184ca79ae581794431] commit 08: Sua doi logic xu ly tinh toan
+root@ubuntu:~/thuc-hanh-bisect$ git bisect run ./test.sh
+running './test.sh'
+./test.sh: 2: [[: not found
+TEST FAIL: Phat hien loi logic
+Bisecting: 3 revisions left to test after this (roughly 2 steps)
+[36e596ae180df7e3712cc71f07b76ef6126c5392] commit 04: Cap nhat he thong phien ban 04
+running './test.sh'
+./test.sh: 2: [[: not found
+TEST FAIL: Phat hien loi logic
+Bisecting: 0 revisions left to test after this (roughly 1 step)
+[42cbcf86b7325d3e799dfc27bc8407a0528b84ca] commit 03: Cap nhat he thong phien ban 03
+running './test.sh'
+./test.sh: 2: [[: not found
+TEST FAIL: Phat hien loi logic
+Bisecting: 0 revisions left to test after this (roughly 0 steps)
+[50f5e241e9d4a46e32bbcd3fa6fc19316e66d935] commit 02: Cap nhat he thong phien ban 02
+running './test.sh'
+./test.sh: 2: [[: not found
+TEST FAIL: Phat hien loi logic
+50f5e241e9d4a46e32bbcd3fa6fc19316e66d935 is the first bad commit
+commit 50f5e241e9d4a46e32bbcd3fa6fc19316e66d935
+Author: Nguyen Van A <nguyenvana@example.com>
+Date:   Sun Dec 20 16:37:31 2026 +0000
+
+    commit 02: Cap nhat he thong phien ban 02
+
+ calc.sh | 1 +
+ 1 file changed, 1 insertion(+)
+bisect found first bad commit
+root@ubuntu:~/thuc-hanh-bisect$ git show
+commit 50f5e241e9d4a46e32bbcd3fa6fc19316e66d935 (HEAD)
+Author: Nguyen Van A <nguyenvana@example.com>
+Date:   Sun Dec 20 16:37:31 2026 +0000
+
+    commit 02: Cap nhat he thong phien ban 02
+
+diff --git a/calc.sh b/calc.sh
+index 5f03390..46aeb1d 100755
+--- a/calc.sh
++++ b/calc.sh
+@@ -7,3 +7,4 @@ echo $((a + b))
+ ket_qua=$(tinh_tong 10 20)
+ echo "Ket qua: $ket_qua"
+ 
++# Ghi chu phat trien phien ban 02
+root@ubuntu:~/thuc-hanh-bisect$ git bisect reset
+Previous HEAD position was 50f5e24 commit 02: Cap nhat he thong phien ban 02
+Switched to branch 'main'
+root@ubuntu:~/thuc-hanh-bisect$ 
