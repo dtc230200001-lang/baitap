@@ -1,0 +1,41 @@
+root@ubuntu:~$ git config --global user.name "Maintainer Pro"
+root@ubuntu:~$ git config --global user.email "maintainer@example.com"
+root@ubuntu:~$ git config --global init.defaultBranch main
+root@ubuntu:~$ gh auth login
+Command 'gh' not found, but can be installed with:
+apt install gh
+root@ubuntu:~$ gh pr list
+Command 'gh' not found, but can be installed with:
+apt install gh
+root@ubuntu:~$ gh pr checkout 15
+Command 'gh' not found, but can be installed with:
+apt install gh
+root@ubuntu:~$ npm run lint
+Command 'npm' not found, but can be installed with:
+apt install npm
+root@ubuntu:~$ npm test
+Command 'npm' not found, but can be installed with:
+apt install npm
+root@ubuntu:~$ function findUser(query) {
+bash: syntax error near unexpected token `{'
+root@ubuntu:~$  const sql = "SELECT * FROM users WHERE username = '" + query + "'";
+Command 'const' not found, did you mean:
+  command 'coinst' from deb coinst (1.9.3-5)
+Try: apt install <deb name>
+root@ubuntu:~$ return db.execute(sql);
+bash: syntax error near unexpected token `('
+root@ubuntu:~$ }
+bash: syntax error near unexpected token `}'
+root@ubuntu:~$ ```suggestion
+> const sql = "SELECT * FROM users WHERE username = ?";
+> return db.execute(sql, [query]);
+> Cam on ban da dong gop tinh nang. Tuy nhien, ma nguon hien tai chua the hop nhat vi hai ly do:
+> 1. Ton tai lo hong SQL Injection tai userService.js can duoc khac phuc ngay.
+> 2. Thieu cac bai test kiem tra tinh dung dan cua ham findUser.
+> Vui long cap nhat theo cac gop y chi tiet truoc khi chung toi tien hành duyet lai.
+> git checkout main
+> git pull origin main
+> git branch -D feature-user-service
+> gh pr view 15 --comments
+> gh pr comment 15 --body "Chung toi đang kiem tra lai phan hieu nang, ban co the cho them vai phut."
+> 
