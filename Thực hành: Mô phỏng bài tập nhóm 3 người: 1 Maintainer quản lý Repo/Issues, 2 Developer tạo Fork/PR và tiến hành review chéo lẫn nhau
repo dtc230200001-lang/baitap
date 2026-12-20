@@ -1,0 +1,144 @@
+root@ubuntu:~$ git config --global user.name "Nguyen Van A"
+root@ubuntu:~$ git config --global user.email "nguyenvana@example.com"
+root@ubuntu:~$ git config --global init.defaultBranch main
+root@ubuntu:~$ mkdir du-an-shop
+root@ubuntu:~$ cd du-an-shop
+root@ubuntu:~/du-an-shop$ git init
+Initialized empty Git repository in /root/du-an-shop/.git/
+root@ubuntu:~/du-an-shop$ echo "# He thong thuong mai dien tu" > README.md
+root@ubuntu:~/du-an-shop$ cat << 'EOF' > package.json
+> {
+>   "name": "du-an-shop",
+> "version": "1.0.0",
+> "scripts": {
+> "test": "node test.js"
+> }
+> }
+> EOF
+root@ubuntu:~/du-an-shop$ echo "console.log('Chay kiem thu he thong: SAN SANG');" > test.js
+root@ubuntu:~/du-an-shop$ git branch -M main
+root@ubuntu:~/du-an-shop$ git add .
+root@ubuntu:~/du-an-shop$ git commit -m "chore: Khoi tao du an va cau truc co ban"
+[main (root-commit) a6b73d5] chore: Khoi tao du an va cau truc co ban
+ 3 files changed, 10 insertions(+)
+ create mode 100644 README.md
+ create mode 100644 package.json
+ create mode 100644 test.js
+root@ubuntu:~/du-an-shop$ git remote add origin https://github.com/to-chuc/du-an-shop.git
+root@ubuntu:~/du-an-shop$ git push -u origin main
+Username for 'https://github.com': git clone https://github.com/dev-a/du-an-shop.git
+Password for 'https://git%20clone%20https%3A%2F%2Fgithub.com%2Fdev-a%2Fdu-an-shop.git@github.com': 
+remote: Invalid username or token. Password authentication is not supported for Git operations.
+fatal: Authentication failed for 'https://github.com/to-chuc/du-an-shop.git/'
+root@ubuntu:~/du-an-shop$ cd du-an-shop
+bash: cd: du-an-shop: No such file or directory
+root@ubuntu:~/du-an-shop$ git remote add upstream https://github.com/to-chuc/du-an-shop.git
+root@ubuntu:~/du-an-shop$ git checkout -b feature-auth
+Switched to a new branch 'feature-auth'
+root@ubuntu:~/du-an-shop$ cat << 'EOF' > auth.js
+> function login(username, password) {
+> var secretKey = "hardcoded-secret";
+> if (username == "admin" && password == "admin123") {
+>  return { success: true, token: secretKey };
+> }
+> return { success: false, message: "Sai thong tin" };
+> }
+> module.exports = { login };
+> EOF
+root@ubuntu:~/du-an-shop$ git add auth.js
+root@ubuntu:~/du-an-shop$ git commit -m "feat: Khoi tao ham login trong auth.js"
+[feature-auth 1540ede] feat: Khoi tao ham login trong auth.js
+ 1 file changed, 11 insertions(+)
+ create mode 100644 auth.js
+root@ubuntu:~/du-an-shop$ git push -u origin feature-auth
+Username for 'https://github.com': git clone https://github.com/dev-b/du-an-shop.git
+Password for 'https://git%20clone%20https%3A%2F%2Fgithub.com%2Fdev-b%2Fdu-an-shop.git@github.com': 
+remote: Invalid username or token. Password authentication is not supported for Git operations.
+fatal: Authentication failed for 'https://github.com/to-chuc/du-an-shop.git/'
+root@ubuntu:~/du-an-shop$ cd du-an-shop
+bash: cd: du-an-shop: No such file or directory
+root@ubuntu:~/du-an-shop$ git remote add upstream https://github.com/to-chuc/du-an-shop.git
+error: remote upstream already exists.
+root@ubuntu:~/du-an-shop$ git checkout -b feature-product
+Switched to a new branch 'feature-product'
+root@ubuntu:~/du-an-shop$ cat << 'EOF' > product.js
+> const products = [
+>   { id: 1, name: "Ban phim", price: 50 },
+> { id: 2, name: "Chuot quang", price: 20 }
+> ];
+> function getProducts(filterPrice) {
+> if (filterPrice) {
+>  return products.filter(p => p.price <= filterPrice);
+>  }
+> return products;
+> }
+> module.exports = { getProducts };
+> EOF
+root@ubuntu:~/du-an-shop$ git add product.js
+root@ubuntu:~/du-an-shop$ git commit -m "feat: Khoi tao ham getProducts trong product.js"
+[feature-product 015d169] feat: Khoi tao ham getProducts trong product.js
+ 1 file changed, 14 insertions(+)
+ create mode 100644 product.js
+root@ubuntu:~/du-an-shop$ git push -u origin feature-product
+Username for 'https://github.com': ```suggestion
+Password for 'https://%60%60%60suggestion@github.com': 
+remote: Invalid username or token. Password authentication is not supported for Git operations.
+fatal: Authentication failed for 'https://github.com/to-chuc/du-an-shop.git/'
+root@ubuntu:~/du-an-shop$ cat << 'EOF' > auth.js
+> function login(username, password) {
+>  const secretKey = process.env.JWT_SECRET || "default-secret-key";
+>  if (username === "admin" && password === "admin123") {
+>   return { success: true, token: secretKey };
+> }
+> return { success: false, message: "Sai thong tin" };
+> }
+> module.exports = { login };
+> EOF
+root@ubuntu:~/du-an-shop$ git add auth.js
+root@ubuntu:~/du-an-shop$ git commit -m "refactor: cap nhat bien moi truong va toan tu so sanh theo review"
+[feature-product bb1c96c] refactor: cap nhat bien moi truong va toan tu so sanh theo review
+ 1 file changed, 4 insertions(+), 6 deletions(-)
+root@ubuntu:~/du-an-shop$ git push origin feature-auth
+Username for 'https://github.com': cat << 'EOF' > product.js
+Password for 'https://cat%20%3C%3C%20%27EOF%27%20%3E%20product.js@github.com': 
+remote: Invalid username or token. Password authentication is not supported for Git operations.
+fatal: Authentication failed for 'https://github.com/to-chuc/du-an-shop.git/'
+root@ubuntu:~/du-an-shop$ const products = [
+Command 'const' not found, did you mean:
+  command 'coinst' from deb coinst (1.9.3-5)
+Try: apt install <deb name>
+root@ubuntu:~/du-an-shop$  { id: 1, name: "Ban phim", price: 50 },
+> { id: 2, name: "Chuot quang", price: 20 }
+> ];
+> function getProducts(filterPrice) {
+bash: syntax error near unexpected token `{'
+root@ubuntu:~/du-an-shop$ if (typeof filterPrice === 'number' && filterPrice >= 0) {
+bash: syntax error near unexpected token `{'
+root@ubuntu:~/du-an-shop$  return products.filter(p => p.price <= filterPrice);
+bash: syntax error near unexpected token `('
+root@ubuntu:~/du-an-shop$  }
+bash: syntax error near unexpected token `}'
+root@ubuntu:~/du-an-shop$  return products;
+bash: return: products: numeric argument required
+bash: return: can only `return' from a function or sourced script
+root@ubuntu:~/du-an-shop$ }
+bash: syntax error near unexpected token `}'
+root@ubuntu:~/du-an-shop$ module.exports = { getProducts };
+module.exports: command not found
+root@ubuntu:~/du-an-shop$ EOF
+EOF: command not found
+root@ubuntu:~/du-an-shop$ git add product.js
+root@ubuntu:~/du-an-shop$ git commit -m "fix: bo sung kiem tra tinh hop le cua tham so filterPrice"
+On branch feature-product
+nothing to commit, working tree clean
+root@ubuntu:~/du-an-shop$ git push origin feature-product
+Username for 'https://github.com': git checkout main
+Password for 'https://git%20checkout%20main@github.com': 
+remote: Invalid username or token. Password authentication is not supported for Git operations.
+fatal: Authentication failed for 'https://github.com/to-chuc/du-an-shop.git/'
+root@ubuntu:~/du-an-shop$ 
+root@ubuntu:~/du-an-shop$ git merge upstream/main
+merge: upstream/main - not something we can merge
+root@ubuntu:~/du-an-shop$ git push origin main
+Username for 'https://github.com': git branch -d feature-auth  # (hoặc feature-product tùy Developer)
+Password for 'https://git%20branch%20-d%20feature-auth%20%20%23%20%28ho%E1%BA%B7c%20feature-product%20t%C3%B9y%20Developer%29@github.com': 
