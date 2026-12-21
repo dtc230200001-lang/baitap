@@ -1,0 +1,155 @@
+root@ubuntu:~$ git config --global user.name "Nguyen Van A"
+root@ubuntu:~$ git config --global user.email "nguyenvana@example.com"
+root@ubuntu:~$ git config --global init.defaultBranch main
+root@ubuntu:~$ mkdir thuc-hanh-submodule
+root@ubuntu:~$ cd thuc-hanh-submodule
+root@ubuntu:~/thuc-hanh-submodule$ mkdir core-logger
+root@ubuntu:~/thuc-hanh-submodule$ cd core-logger
+root@ubuntu:~/thuc-hanh-submodule/core-logger$ git init
+Initialized empty Git repository in /root/thuc-hanh-submodule/core-logger/.git/
+root@ubuntu:~/thuc-hanh-submodule/core-logger$ git branch -M main
+root@ubuntu:~/thuc-hanh-submodule/core-logger$ cat << 'EOF' > logger.js
+> function logInfo(message) {
+> const timestamp = new Date().toISOString();
+>   console.log(`[INFO] [${timestamp}] ${message}`);
+> }
+> function logError(message) {
+> const timestamp = new Date().toISOString();
+> console.error(`[ERROR] [${timestamp}] ${message}`);
+> }
+> module.exports = { logInfo, logError };
+> EOF
+root@ubuntu:~/thuc-hanh-submodule/core-logger$ git add logger.js
+root@ubuntu:~/thuc-hanh-submodule/core-logger$ git commit -m "feat: Khoi tao thu vien ghi nhat ky core-logger"
+[main (root-commit) 71533c3] feat: Khoi tao thu vien ghi nhat ky core-logger
+ 1 file changed, 13 insertions(+)
+ create mode 100644 logger.js
+root@ubuntu:~/thuc-hanh-submodule/core-logger$ cd ..
+root@ubuntu:~/thuc-hanh-submodule$ mkdir main-app
+root@ubuntu:~/thuc-hanh-submodule$ cd main-app
+root@ubuntu:~/thuc-hanh-submodule/main-app$ git init
+Initialized empty Git repository in /root/thuc-hanh-submodule/main-app/.git/
+root@ubuntu:~/thuc-hanh-submodule/main-app$ git branch -M main
+root@ubuntu:~/thuc-hanh-submodule/main-app$ cat << 'EOF' > app.js
+> console.log("Khoi dong ung dung chinh main-app");
+> EOF
+root@ubuntu:~/thuc-hanh-submodule/main-app$ git add app.js
+root@ubuntu:~/thuc-hanh-submodule/main-app$ git commit -m "chore: Khoi tao du an ung dung chinh main-app"
+[main (root-commit) 4cb9a9c] chore: Khoi tao du an ung dung chinh main-app
+ 1 file changed, 1 insertion(+)
+ create mode 100644 app.js
+root@ubuntu:~/thuc-hanh-submodule/main-app$ git submodule add ../core-logger libs/core-logger
+Cloning into '/root/thuc-hanh-submodule/main-app/libs/core-logger'...
+fatal: transport 'file' not allowed
+fatal: clone of '/root/thuc-hanh-submodule/core-logger' into submodule path '/root/thuc-hanh-submodule/main-app/libs/core-logger' failed
+root@ubuntu:~/thuc-hanh-submodule/main-app$ git status
+On branch main
+nothing to commit, working tree clean
+root@ubuntu:~/thuc-hanh-submodule/main-app$ cat .gitmodules
+cat: .gitmodules: No such file or directory
+root@ubuntu:~/thuc-hanh-submodule/main-app$ git diff --cached --submodule
+root@ubuntu:~/thuc-hanh-submodule/main-app$ cat << 'EOF' > app.js
+> const { logInfo, logError } = require("./libs/core-logger/logger");
+> logInfo("Ung dung main-app dang chay va su dung core-logger thanh cong!");
+> EOF
+root@ubuntu:~/thuc-hanh-submodule/main-app$ node app.js
+Command 'node' not found, but can be installed with:
+apt install nodejs
+root@ubuntu:~/thuc-hanh-submodule/main-app$ git add app.js
+root@ubuntu:~/thuc-hanh-submodule/main-app$ git commit -m "feat: Tich hop thu vien core-logger duoi dang submodule"
+[main 834595a] feat: Tich hop thu vien core-logger duoi dang submodule
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+root@ubuntu:~/thuc-hanh-submodule/main-app$ cd ..
+root@ubuntu:~/thuc-hanh-submodule$ git clone main-app clone-test
+Cloning into 'clone-test'...
+done.
+root@ubuntu:~/thuc-hanh-submodule$ cd clone-test
+root@ubuntu:~/thuc-hanh-submodule/clone-test$ ls -la libs/core-logger
+ls: cannot access 'libs/core-logger': No such file or directory
+root@ubuntu:~/thuc-hanh-submodule/clone-test$ git submodule init
+root@ubuntu:~/thuc-hanh-submodule/clone-test$ git submodule update
+root@ubuntu:~/thuc-hanh-submodule/clone-test$ ls -la libs/core-logger
+ls: cannot access 'libs/core-logger': No such file or directory
+root@ubuntu:~/thuc-hanh-submodule/clone-test$ node app.js
+Command 'node' not found, but can be installed with:
+apt install nodejs
+root@ubuntu:~/thuc-hanh-submodule/clone-test$ cd ..
+root@ubuntu:~/thuc-hanh-submodule$ rm -rf clone-test
+root@ubuntu:~/thuc-hanh-submodule$ git clone --recurse-submodules main-app clone-auto
+Cloning into 'clone-auto'...
+done.
+root@ubuntu:~/thuc-hanh-submodule$ cd clone-auto
+root@ubuntu:~/thuc-hanh-submodule/clone-auto$ ls -la libs/core-logger
+ls: cannot access 'libs/core-logger': No such file or directory
+root@ubuntu:~/thuc-hanh-submodule/clone-auto$ cd ..
+root@ubuntu:~/thuc-hanh-submodule$ rm -rf clone-auto
+root@ubuntu:~/thuc-hanh-submodule$ cd main-app
+root@ubuntu:~/thuc-hanh-submodule/main-app$ cd ../core-logger
+root@ubuntu:~/thuc-hanh-submodule/core-logger$ cat << 'EOF' >> logger.js
+> function logWarn(message) {
+> const timestamp = new Date().toISOString();
+> console.warn(`[WARN] [${timestamp}] ${message}`);
+> }
+> module.exports = { logInfo, logError, logWarn };
+> EOF
+root@ubuntu:~/thuc-hanh-submodule/core-logger$ git commit -am "feat: Bo sung ham logWarn vao core-logger"
+[main c8b3a5c] feat: Bo sung ham logWarn vao core-logger
+ 1 file changed, 8 insertions(+)
+root@ubuntu:~/thuc-hanh-submodule/core-logger$ cd ../main-app
+root@ubuntu:~/thuc-hanh-submodule/main-app$ git submodule update --remote libs/core-logger
+error: pathspec 'libs/core-logger' did not match any file(s) known to git
+root@ubuntu:~/thuc-hanh-submodule/main-app$ git config -f .gitmodules submodule.libs/core-logger.branch main
+root@ubuntu:~/thuc-hanh-submodule/main-app$ git add .gitmodules libs/core-logger
+fatal: pathspec 'libs/core-logger' did not match any files
+root@ubuntu:~/thuc-hanh-submodule/main-app$ git commit -m "build: Nang cap con tro core-logger len phien ban co logWarn"
+On branch main
+Untracked files:
+  (use "git add <file>..." to include in what will be committed)
+        .gitmodules
+
+nothing added to commit but untracked files present (use "git add" to track)
+root@ubuntu:~/thuc-hanh-submodule/main-app$ cd libs/core-logger
+bash: cd: libs/core-logger: No such file or directory
+root@ubuntu:~/thuc-hanh-submodule/main-app$ git checkout main
+Already on 'main'
+root@ubuntu:~/thuc-hanh-submodule/main-app$ cat << 'EOF' >> logger.js
+> function formatMessage(prefix, text) {
+> return `${prefix.toUpperCase()}: ${text}`;
+> }
+> module.exports = { logInfo, logError, logWarn, formatMessage };
+> EOF
+root@ubuntu:~/thuc-hanh-submodule/main-app$ git commit -am "feat: Bo sung ham formatMessage trong submodule"
+On branch main
+Untracked files:
+  (use "git add <file>..." to include in what will be committed)
+        .gitmodules
+        logger.js
+
+nothing added to commit but untracked files present (use "git add" to track)
+root@ubuntu:~/thuc-hanh-submodule/main-app$ git push origin main
+fatal: 'origin' does not appear to be a git repository
+fatal: Could not read from remote repository.
+
+Please make sure you have the correct access rights
+and the repository exists.
+root@ubuntu:~/thuc-hanh-submodule/main-app$ cd ../..
+root@ubuntu:~$ git add libs/core-logger
+fatal: not a git repository (or any of the parent directories): .git
+root@ubuntu:~$ git commit -m "chore: Cap nhat con tro core-logger chua ham formatMessage"
+fatal: not a git repository (or any of the parent directories): .git
+root@ubuntu:~$ git config push.recurseSubmodules on-demand
+fatal: not in a git directory
+root@ubuntu:~$ git submodule foreach 'git status -s'
+fatal: not a git repository (or any of the parent directories): .git
+root@ubuntu:~$ git submodule foreach 'git branch'
+fatal: not a git repository (or any of the parent directories): .git
+root@ubuntu:~$ git submodule deinit -f libs/core-logger
+fatal: not a git repository (or any of the parent directories): .git
+root@ubuntu:~$ git rm -f libs/core-logger
+fatal: not a git repository (or any of the parent directories): .git
+root@ubuntu:~$ git commit -m "refactor: Loai bo submodule core-logger khoi du an"
+fatal: not a git repository (or any of the parent directories): .git
+root@ubuntu:~$ rm -rf .git/modules/libs/core-logger
+root@ubuntu:~$ git status
+fatal: not a git repository (or any of the parent directories): .git
+root@ubuntu:~$ 
