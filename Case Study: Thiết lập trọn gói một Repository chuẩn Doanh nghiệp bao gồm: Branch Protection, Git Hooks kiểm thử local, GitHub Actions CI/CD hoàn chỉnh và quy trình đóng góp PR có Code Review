@@ -1,0 +1,280 @@
+root@ubuntu:~$ git config --global user.name "Enterprise Architect"
+root@ubuntu:~$ git config --global user.email "architect@enterprise.org"
+root@ubuntu:~$ git config --global init.defaultBranch main
+root@ubuntu:~$ mkdir enterprise-core-service
+root@ubuntu:~$ cd enterprise-core-service
+root@ubuntu:~/enterprise-core-service$ git init
+Initialized empty Git repository in /root/enterprise-core-service/.git/
+root@ubuntu:~/enterprise-core-service$ git branch -M main
+root@ubuntu:~/enterprise-core-service$ mkdir -p src scripts .githooks .github/workflows
+root@ubuntu:~/enterprise-core-service$ cat << 'EOF' > package.json
+> {
+>  "name": "enterprise-core-service",
+> "version": "1.0.0",
+> "description": "Kho chua dich vu chuan Doanh nghiep voi CI/CD va Git Hooks",
+> "main": "dist/bundle.js",
+> "scripts": {
+>  "lint": "node scripts/lint.js",
+> "test": "node scripts/test.js",
+> "build": "node scripts/build.js",
+> "security": "npm audit --audit-level=high"
+> },
+> "dependencies": {
+> "dotenv": "^16.4.5"
+> }
+> }
+> EOF
+root@ubuntu:~/enterprise-core-service$ cat << 'EOF' > src/service.js
+> function processTransaction(amount, currency) {
+>  if (typeof amount !== "number" || amount <= 0) {
+> throw new Error("So tien giao dich phai la chu so duong");
+> }
+>  if (!currency || typeof currency !== "string") {
+> throw new Error("Loai tien te khong hop le");
+> }
+>  return {
+>  status: "PROCESSED",
+> amount: amount,
+>  currency: currency.toUpperCase(),
+> timestamp: new Date().toISOString()
+> };
+> }
+> module.exports = { processTransaction };
+> EOF
+root@ubuntu:~/enterprise-core-service$ cat << 'EOF' > scripts/lint.js
+> const fs = require("fs");
+> const path = require("path");
+> const targetFiles = [
+> path.join(__dirname, "../src/service.js"),
+> path.join(__dirname, "test.js")
+> ];
+> let hasErrors = false;
+> targetFiles.forEach((file) => {
+> if (!fs.existsSync(file)) return;
+> const content = fs.readFileSync(file, "utf-8");
+> const lines = content.split("\n");
+> lines.forEach((line, index) => {
+> const lineNum = index + 1;
+> if (/\bvar\b/.test(line)) {
+>  console.error(`LINT ERROR: [${path.basename(file)}:${lineNum}] Su dung 'var' bi cam. Hay dung 'const' hoac 'let'.`);
+> hasErrors = true;
+> }
+> if (/console\.log\(/.test(line) && !file.includes("scripts")) {
+>  console.error(`LINT ERROR: [${path.basename(file)}:${lineNum}] Phat hien lenh console.log trong ma nguon chinh.`);
+> hasErrors = true;
+> }
+> if (/\s+$/.test(line)) {
+> console.error(`LINT ERROR: [${path.basename(file)}:${lineNum}] Khoang trang thua o cuoi dong.`);
+>  hasErrors = true;
+> }
+>  });
+> });
+> if (hasErrors) {
+> console.error("KET QUA LINT: THAT BAI! Vui long sua cac vi pham quy chuan.");
+  process.exit(1);
+>  process.exit(1);
+> } else {
+> console.log("KET QUA LINT: DAT CHUAN!");
+> process.exit(0);
+> }
+> EOF
+root@ubuntu:~/enterprise-core-service$ cat << 'EOF' > scripts/test.js
+> const { processTransaction } = require("../src/service");
+> let failedCount = 0;
+> function assertEqual(actual, expected, testName) {
+> if (actual === expected) {
+> console.log(`PASS: ${testName}`);
+> } else {
+>     console.error(`FAIL: ${testName} (Ky vong: ${expected}, Thuc te: ${actual})`);
+> failedCount++;
+> }
+> }
+> function assertThrows(fn, testName) {
+> try {
+> fn();
+> console.error(`FAIL: ${testName} (Ky vong nem ra ngoai le nhung khong xay ra)`);
+> failedCount++;
+> } catch (err) {
+> console.log(`PASS: ${testName}`);
+> }
+> }
+> console.log("Bat dau chay Unit Tests:");
+> const result = processTransaction(100, "usd");
+> assertEqual(result.status, "PROCESSED", "Giao dich phai co trang thai PROCESSED");
+> assertEqual(result.currency, "USD", "Loai tien te phai duoc viet hoa");
+> assertThrows(() => processTransaction(-50, "USD"), "Nem ra ngoai le khi so tien am");
+> assertThrows(() => processTransaction(100, null), "Nem ra ngoai le khi thieu tien te");
+> if (failedCount > 0) {
+>  console.error(`TONG KET TEST: CO ${failedCount} CA KIEM THU THAT BAI!`);
+>   process.exit(1);
+> } else {
+>   console.log("TONG KET TEST: TOAN BO CA KIEM THU DEU THANH CONG!");
+> process.exit(0);
+> }
+> EOF
+root@ubuntu:~/enterprise-core-service$ cat << 'EOF' > scripts/build.js
+> const fs = require("fs");
+> const path = require("path");
+> const distDir = path.join(__dirname, "../dist");
+> console.log("Tien trinh dong goi san pham...");
+> if (fs.existsSync(distDir)) {
+> fs.rmSync(distDir, { recursive: true, force: true });
+> }
+> fs.mkdirSync(distDir);
+> const sourceCode = fs.readFileSync(path.join(__dirname, "../src/service.js"), "utf-8");
+> const bundleData = "// BAN QUYEN DOANH NGHIEP - PRODUCTION BUNDLE\n" +
+> "// Thoi diem build: " + new Date().toISOString() + "\n" +
+> sourceCode;
+> fs.writeFileSync(path.join(distDir, "bundle.js"), bundleData, "utf-8");
+> fs.writeFileSync(path.join(distDir, "build-meta.json"), JSON.stringify({
+>   app: "enterprise-core-service",
+> version: "1.0.0",
+> buildStatus: "SUCCESS"
+> }, null, 2), "utf-8");
+> console.log("Dong goi thanh cong tai thu muc dist/");
+> EOF
+root@ubuntu:~/enterprise-core-service$ cat << 'EOF' > .githooks/pre-commit
+> echo "[PRE-COMMIT HOOK] Dang kiem tra chat luong ma nguon cuc bo..."
+> if git rev-parse --verify HEAD >/dev/null 2>&1; then
+> against=HEAD
+> else
+> against=$(git hash-object -t tree /dev/null)
+> fi
+> if ! git diff-index --check --cached "$against" --; then
+> cho "LOI: Phat hien khoang trang thua (trailing whitespace) hoac dinh dang dong loi!"
+>  exit 1
+> fi
+> staged_files=$(git diff --cached --name-only --diff-filter=ACM)
+> for file in $staged_files; do
+> if [ -f "$file" ]; then
+> if grep -n -E "debugger;|FIXME_BEFORE_COMMIT|PRIVATE_KEY_SECRET" "$file"; then
+> echo "LOI: Phat hien lenh debug hoac chuoi bi mat trong tep $file!"
+> exit 1
+> fi
+> fi
+> done
+> node scripts/lint.js
+> if [ $? -ne 0 ]; then
+>   echo "LOI: Kiem tra Lint that bai! Vui long sua loi truoc khi commit."
+  exit 1
+> exit 1
+> fi
+> echo "[PRE-COMMIT HOOK] Kiem tra thanh cong! Du dieu kien commit."
+> exit 0
+> EOF
+root@ubuntu:~/enterprise-core-service$ cat << 'EOF' > .githooks/commit-msg
+> commit_msg_file=$1
+> commit_msg=$(cat "$commit_msg_file")
+> commit_regex="^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([a-zA-Z0-9_-]+\))?: .{1,72}$"
+> if ! echo "$commit_msg" | grep -Eq "$commit_regex"; then
+> echo ""
+> echo "LOI THONG DIEP COMMIT KHONG DUNG QUY CHUAN DOANH NGHIEP!"
+> echo "Dinh dang bat buoc: <type>(<scope>): <subject>"
+>   echo "Cac type hop le: feat, fix, docs, style, refactor, perf, test, build, ci, chore, revert"
+>   echo "Thong diep cua ban: $commit_msg"
+>  echo ""
+> exit 1
+> fi
+> EOF
+root@ubuntu:~/enterprise-core-service$ chmod +x .githooks/pre-commit
+root@ubuntu:~/enterprise-core-service$ chmod +x .githooks/commit-msg
+root@ubuntu:~/enterprise-core-service$ git config core.hooksPath .githooks
+root@ubuntu:~/enterprise-core-service$ cat << 'EOF' > .github/workflows/ci-cd.yml
+> name: Enterprise CI/CD Pipeline
+> on:
+> push:
+>  branches:
+> - main
+> pull_request:
+> branches:
+>  - main
+> jobs:
+> security-and-lint:
+> name: Security Scan and Code Linting
+>  runs-on: ubuntu-latest
+>  steps:
+>  - name: Checkout Source Code
+>  uses: actions/checkout@v4
+>  - name: Setup Node.js
+> uses: actions/setup-node@v4
+> with:
+> node-version: 20
+> - name: Cache Node Modules
+>  uses: actions/cache@v4
+> with:
+> path: node_modules
+>           key: ${{ runner.os }}-node-${{ hashFiles('**/package.json') }}
+>  restore-keys: |
+> ${{ runner.os }}-node-
+> - name: Install Dependencies
+>   run: npm install
+>   - name: Code Style Check
+> run: npm run lint
+>  test-matrix:
+> name: Unit Tests on Matrix
+>     runs-on: ubuntu-latest
+>  strategy:
+> fail-fast: false
+> matrix:
+> node-version: [18.x, 20.x, 22.x]
+> steps:
+> - name: Checkout Source Code
+> uses: actions/checkout@v4
+> - name: Setup Node.js ${{ matrix.node-version }}
+> uses: actions/setup-node@v4
+> with:
+> node-version: ${{ matrix.node-version }}
+> - name: Cache Node Modules
+> uses: actions/cache@v4
+> with:
+> path: node_modules
+> key: ${{ runner.os }}-node-${{ hashFiles('**/package.json') }}
+> restore-keys: |
+>  ${{ runner.os }}-node-
+> - name: Install Dependencies
+>  run: npm install
+> - name: Run Unit Tests
+> run: npm test
+> build-and-artifact:
+> name: Build Application and Upload Artifact
+>  runs-on: ubuntu-lates
+> needs: [security-and-lint, test-matrix]
+> steps:
+> - name: Checkout Source Code
+> uses: actions/checkout@v4
+> - name: Setup Node.js
+> uses: actions/setup-node@v4
+>  with:
+> node-version: 20
+>  - name: Install Dependencies
+> run: npm install
+> - name: Execute Build
+> run: npm run build
+> - name: Upload Build Artifacts
+> uses: actions/upload-artifact@v4
+> with:
+> name: enterprise-bundle
+> path: dist/
+>  retention-days: 14
+> EOF
+root@ubuntu:~/enterprise-core-service$ cat << 'EOF' > .github/CODEOWNERS
+> * @enterprise-org/core-team
+> /.github/workflows/ @enterprise-org/devops-team
+> /src/ @enterprise-org/backend-leads
+> /scripts/ @enterprise-org/qa-team
+> EOF
+root@ubuntu:~/enterprise-core-service$ cat << 'EOF' > .github/pull_request_template.md
+> Vui long tom tat muc tieu ky thuat va logic thay doi cua PR nay.
+> Closes #
+> - [ ] Ma nguon da tuan thu day du quy tac Linting cuc bo.
+> - [ ] Da bo sung hoac cap nhat Unit Tests cho logic moi.
+> - [ ] Toan bo cac ca kiem thu da vuot qua tren may tram.
+> - [ ] Cac commit da duoc gop gon gang theo chuan Conventional Commits.
+> - [ ] Khong chua bat ky khoa bi mat, mat khau hay thong tin nhay cam nao.
+> EOF
+root@ubuntu:~/enterprise-core-service$ git add .
+root@ubuntu:~/enterprise-core-service$ git commit -m "chore(repo): khoi tao repository chuan doanh nghiep voi hooks va ci-cd"
+[PRE-COMMIT HOOK] Dang kiem tra chat luong ma nguon cuc bo...
+20:if grep -n -E "debugger;|FIXME_BEFORE_COMMIT|PRIVATE_KEY_SECRET" "$file"; then
+LOI: Phat hien lenh debug hoac chuoi bi mat trong tep .githooks/pre-commit!
+root@ubuntu:~/enterprise-core-service$ 
