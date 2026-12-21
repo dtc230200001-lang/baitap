@@ -1,0 +1,109 @@
+root@ubuntu:~$ git config --global user.name "Nguyen Van A"
+root@ubuntu:~$ git config --global user.email "nguyenvana@example.com"
+root@ubuntu:~$ git config --global init.defaultBranch main
+root@ubuntu:~$ mkdir thuc-hanh-pre-commit-hook
+root@ubuntu:~$ cd thuc-hanh-pre-commit-hook
+root@ubuntu:~/thuc-hanh-pre-commit-hook$ git init
+Initialized empty Git repository in /root/thuc-hanh-pre-commit-hook/.git/
+root@ubuntu:~/thuc-hanh-pre-commit-hook$ git branch -M main
+root@ubuntu:~/thuc-hanh-pre-commit-hook$ ls -la .git/hooks/
+total 72
+drwx------ 2 root root 4096 Dec 21 11:25 .
+drwx------ 7 root root 4096 Dec 21 11:25 ..
+-rwx------ 1 root root  478 Dec 21 11:25 applypatch-msg.sample
+-rwx------ 1 root root  896 Dec 21 11:25 commit-msg.sample
+-rwx------ 1 root root 4726 Dec 21 11:25 fsmonitor-watchman.sample
+-rwx------ 1 root root  189 Dec 21 11:25 post-update.sample
+-rwx------ 1 root root  424 Dec 21 11:25 pre-applypatch.sample
+-rwx------ 1 root root 1643 Dec 21 11:25 pre-commit.sample
+-rwx------ 1 root root  416 Dec 21 11:25 pre-merge-commit.sample
+-rwx------ 1 root root 1374 Dec 21 11:25 pre-push.sample
+-rwx------ 1 root root 4898 Dec 21 11:25 pre-rebase.sample
+-rwx------ 1 root root  544 Dec 21 11:25 pre-receive.sample
+-rwx------ 1 root root 1492 Dec 21 11:25 prepare-commit-msg.sample
+-rwx------ 1 root root 2783 Dec 21 11:25 push-to-checkout.sample
+-rwx------ 1 root root 2308 Dec 21 11:25 sendemail-validate.sample
+-rwx------ 1 root root 3650 Dec 21 11:25 update.sample
+root@ubuntu:~/thuc-hanh-pre-commit-hook$ cat << 'EOF' > .git/hooks/pre-commit
+> echo "Dang thuc hien kiem tra quy chuan truoc khi commit (pre-commit hook)..."
+> if git rev-parse --verify HEAD >/dev/null 2>&1; then
+>   against=HEAD
+> else
+> against=$(git hash-object -t tree /dev/null)
+> fi
+> if ! git diff-index --check --cached "$against" --; then
+> echo ""
+> echo "LOI PRE-COMMIT: Phat hien khoang trang thua hoac loi dinh dang dong!"
+>   echo "Vui long kiem tra va xoa cac khoang trang o cuoi dong truoc khi commit."
+>  exit 1
+> fi
+> files_with_debug=$(git diff --cached --name-only --diff-filter=ACM | while read -r file; do
+>   if [ -f "$file" ]; then
+> if grep -n -E "console\.log\(|debugger;|FIXME_BEFORE_COMMIT" "$file"; then
+> echo "Tep vi pham: $file"
+> fi
+> fi
+> done)
+> if [ -n "$files_with_debug" ]; then
+> echo ""
+> echo "LOI PRE-COMMIT: Phat hien lenh go loi (debug) hoac danh dau chua hoan thien!"
+>  echo "$files_with_debug"
+> echo "Vui long loai bo cac lenh debug truoc khi luu ma nguon vao lich su."
+>  exit 1
+> fi
+> echo "PRE-COMMIT: Kiem tra thanh cong! Ma nguon dat chuan."
+> exit 0
+> EOF
+root@ubuntu:~/thuc-hanh-pre-commit-hook$ chmod +x .git/hooks/pre-commit
+root@ubuntu:~/thuc-hanh-pre-commit-hook$ ls -l .git/hooks/pre-commit
+-rwx------ 1 root root 981 Dec 21 11:29 .git/hooks/pre-commit
+root@ubuntu:~/thuc-hanh-pre-commit-hook$ cat << 'EOF' > README.md
+> Tai lieu huong dan khoi tao he thong.
+> EOF
+root@ubuntu:~/thuc-hanh-pre-commit-hook$ git add README.md
+root@ubuntu:~/thuc-hanh-pre-commit-hook$ git commit -m "chore: Khoi tao du an voi README.md"
+Dang thuc hien kiem tra quy chuan truoc khi commit (pre-commit hook)...
+PRE-COMMIT: Kiem tra thanh cong! Ma nguon dat chuan.
+[main (root-commit) bbf5a08] chore: Khoi tao du an voi README.md
+ 1 file changed, 1 insertion(+)
+ create mode 100644 README.md
+root@ubuntu:~/thuc-hanh-pre-commit-hook$ cat << 'EOF' > app.js
+> function calculateTotal(items) {
+> let total = 0; 
+> return total;
+> }
+> EOF
+root@ubuntu:~/thuc-hanh-pre-commit-hook$ git add app.js
+root@ubuntu:~/thuc-hanh-pre-commit-hook$ git commit -m "feat: Khoi tao ham calculateTotal"
+Dang thuc hien kiem tra quy chuan truoc khi commit (pre-commit hook)...
+app.js:2: trailing whitespace.
++let total = 0; 
+
+LOI PRE-COMMIT: Phat hien khoang trang thua hoac loi dinh dang dong!
+Vui long kiem tra va xoa cac khoang trang o cuoi dong truoc khi commit.
+root@ubuntu:~/thuc-hanh-pre-commit-hook$ cat << 'EOF' > app.js
+> function calculateTotal(items) {
+> let total = 0;
+> return total;
+> }
+> module.exports = { calculateTotal };
+> EOF
+root@ubuntu:~/thuc-hanh-pre-commit-hook$ git add app.js
+root@ubuntu:~/thuc-hanh-pre-commit-hook$ git commit -m "feat: Xay dung ham calculateTotal dat chuan dinh dang"
+Dang thuc hien kiem tra quy chuan truoc khi commit (pre-commit hook)...
+PRE-COMMIT: Kiem tra thanh cong! Ma nguon dat chuan.
+[main 6afaf3f] feat: Xay dung ham calculateTotal dat chuan dinh dang
+ 1 file changed, 7 insertions(+)
+ create mode 100644 app.js
+root@ubuntu:~/thuc-hanh-pre-commit-hook$ mkdir -p .githooks
+root@ubuntu:~/thuc-hanh-pre-commit-hook$ cp .git/hooks/pre-commit .githooks/pre-commit
+root@ubuntu:~/thuc-hanh-pre-commit-hook$ chmod +x .githooks/pre-commit
+root@ubuntu:~/thuc-hanh-pre-commit-hook$ git config core.hooksPath .githooks
+root@ubuntu:~/thuc-hanh-pre-commit-hook$ git add .githooks/pre-commit
+root@ubuntu:~/thuc-hanh-pre-commit-hook$ git commit -m "chore: Thiet lap thu muc .githooks chung cho ca du an"
+Dang thuc hien kiem tra quy chuan truoc khi commit (pre-commit hook)...
+.githooks/pre-commit:38: new blank line at EOF.
+
+LOI PRE-COMMIT: Phat hien khoang trang thua hoac loi dinh dang dong!
+Vui long kiem tra va xoa cac khoang trang o cuoi dong truoc khi commit.
+root@ubuntu:~/thuc-hanh-pre-commit-hook$ 
