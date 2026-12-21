@@ -1,0 +1,182 @@
+root@ubuntu:~$ git config --global user.name "Nguyen Van A"
+root@ubuntu:~$ git config --global user.email "nguyenvana@example.com"
+root@ubuntu:~$ git config --global init.defaultBranch main
+root@ubuntu:~$ mkdir thuc-hanh-github-webhook
+root@ubuntu:~$ cd thuc-hanh-github-webhook
+root@ubuntu:~/thuc-hanh-github-webhook$ npm init -y
+Command 'npm' not found, but can be installed with:
+apt install npm
+root@ubuntu:~/thuc-hanh-github-webhook$ npm install express dotenv
+Command 'npm' not found, but can be installed with:
+apt install npm
+root@ubuntu:~/thuc-hanh-github-webhook$ cat << 'EOF' > .env
+> PORT=3000
+> GITHUB_WEBHOOK_SECRET=my_super_secret_webhook_key_2026
+> GITHUB_TOKEN=ghp_yourPersonalAccessTokenHere
+> NOTIFICATION_WEBHOOK_URL=https://webhook.site/your-unique-webhook-id
+> EOF
+root@ubuntu:~/thuc-hanh-github-webhook$ cat << 'EOF' > server.js
+> require("dotenv").config();
+> const express = require("express");
+> const crypto = require("crypto");
+> const app = express();
+> const PORT = process.env.PORT || 3000;
+> const WEBHOOK_SECRET = process.env.GITHUB_WEBHOOK_SECRET;
+> app.use(express.json({
+>   verify: (req, res, buf) => {
+>  req.rawBody = buf;
+> }
+> }));
+> function verifySignature(req) {
+>  const signature = req.headers["x-hub-signature-256"];
+> if (!signature) {
+>  return false;
+> }
+> const hmac = crypto.createHmac("sha256", WEBHOOK_SECRET);
+> const digest = "sha256=" + hmac.update(req.rawBody).digest("hex");
+> return crypto.timingSafeEqual(Buffer.from(signature), Buffer.from(digest));
+> }
+> app.post("/webhook", async (req, res) => {
+> if (!verifySignature(req)) {
+> console.error("CANH BAO BAO MAT: Chu ky so khong hop le! Tu choi yeu cau.");
+>     return res.status(401).send("Invalid signature");
+> }
+>   const event = req.headers["x-github-event"];
+>  const action = req.body.action;
+> console.log(`Nhan su kien: [${event}] - Action: [${action || "none"}]`);
+>   res.status(200).send("Webhook received successfully");
+>  handleGitHubEvent(event, req.body);
+> });
+> async function handleGitHubEvent(event, payload) {
+> }
+> app.listen(PORT, () => {
+>   console.log(`May chu Webhook dang lang nghe tai cong http://localhost:${PORT}`);
+> });
+> EOF
+root@ubuntu:~/thuc-hanh-github-webhook$ node server.js
+Command 'node' not found, but can be installed with:
+apt install nodejs
+root@ubuntu:~/thuc-hanh-github-webhook$ cat << 'EOF' > server.js
+> require("dotenv").config();
+> const express = require("express");
+> const crypto = require("crypto");
+> const app = express();
+> const PORT = process.env.PORT || 3000;
+> const WEBHOOK_SECRET = process.env.GITHUB_WEBHOOK_SECRET;
+> const NOTIFICATION_WEBHOOK_URL = process.env.NOTIFICATION_WEBHOOK_URL;
+> const GITHUB_TOKEN = process.env.GITHUB_TOKEN;
+> app.use(express.json({
+> verify: (req, res, buf) => {
+> req.rawBody = buf;
+> }
+> }));
+> function verifySignature(req) {
+> const signature = req.headers["x-hub-signature-256"];
+>  if (!signature) {
+> return false;
+> }
+> const hmac = crypto.createHmac("sha256", WEBHOOK_SECRET);
+> const digest = "sha256=" + hmac.update(req.rawBody).digest("hex");
+>   return crypto.timingSafeEqual(Buffer.from(signature), Buffer.from(digest));
+> }
+> async function sendNotificationToChat(messageText) {
+>   if (!NOTIFICATION_WEBHOOK_URL || NOTIFICATION_WEBHOOK_URL.includes("your-unique")) {
+> console.log("CHUA CAU HINH URL KENH CHAT. Noi dung thong bao:\n" + messageText);
+> return;
+> }
+> try {
+> const response = await fetch(NOTIFICATION_WEBHOOK_URL, {
+> method: "POST",
+> headers: { "Content-Type": "application/json" },
+> body: JSON.stringify({
+> content: messageText,
+>   text: messageText
+> })
+> });
+> console.log("Da phat thong bao ve kenh lam viec nhom thanh cong! Status: " + response.status);
+> } catch (error) {
+>  console.error("Loi khi gui tin nhan ve kenh chat:", error.message);
+> }
+> }
+> async function addCommentToGitHubIssue(commentsUrl, commentBody) {
+> if (!GITHUB_TOKEN || GITHUB_TOKEN.includes("yourPersonal")) {
+>  console.log("CHUA CAU HINH GITHUB TOKEN. Bo qua buoc binh luan tu dong.");
+> return;
+> }
+> try {
+> const response = await fetch(commentsUrl, {
+> method: "POST",
+> headers: {
+> "Authorization": `Bearer ${GITHUB_TOKEN}`,
+> "Accept": "application/vnd.github+json",
+> "User-Agent": "NodeJS-Webhook-App"
+> },
+> body: JSON.stringify({ body: commentBody })
+> });
+> if (response.ok) {
+> console.log("Da tu dong de lai binh luan tren GitHub thanh cong!");
+>  } else {
+> console.error("Loi khi goi GitHub REST API:", await response.text());
+> }
+> } catch (error) {
+> console.error("Loi goi GitHub API:", error.message);
+> }
+> }
+> async function handleGitHubEvent(event, payload) {
+> if (event === "issues") {
+>  const action = payload.action;
+> const issue = payload.issue;
+> const repo = payload.repository.full_name;
+> const sender = payload.sender.login;
+> const message = `[THONG BAO GITHUB] Kho chua: ${repo}\n` +
+> `Su kien Issue: ${action.toUpperCase()}\n` +
+> `Tieu de: #${issue.number} - ${issue.title}\n` +
+> `Nguoi thuc hien: ${sender}\n` +
+>   `Lien ket: ${issue.html_url}`;
+>  await sendNotificationToChat(message);
+>     if (action === "opened") {
+> const commentMsg = `Xin chao @${sender}! He thong tu dong da ghi nhan Issue cua ban va gui thong bao toi kenh truc ban cua doi ngu ky thuat.`;
+> await addCommentToGitHubIssue(issue.comments_url, commentMsg);
+> }
+>  } else if (event === "pull_request") {
+> const action = payload.action;
+> const pr = payload.pull_request;
+> const repo = payload.repository.full_name;
+>   const sender = payload.sender.login;
+> const message = `[THONG BAO GITHUB] Kho chua: ${repo}\n` +
+> `Su kien Pull Request: ${action.toUpperCase()}\n` +
+> `Tieu de: PR #${pr.number} - ${pr.title}\n` +
+> `Nhanh: ${pr.head.ref} -> ${pr.base.ref}\n` +
+      `Nguoi tao: ${sender}\n` +
+> `Lien ket: ${pr.html_url}`;
+>  await sendNotificationToChat(message);
+> } else if (event === "push") {
+> const repo = payload.repository.full_name;
+> const ref = payload.ref;
+> const pusher = payload.pusher ? payload.pusher.name : "unknown";
+> const commitsCount = payload.commits ? payload.commits.length : 0;
+> const message = `[THONG BAO GITHUB] Kho chua: ${repo}\n` +
+>  `Su kien: PUSH (${commitsCount} commit moi vao ${ref})\n` +
+>       `Nguoi day ma nguon: ${pusher}`;
+> await sendNotificationToChat(message);
+> }
+> }
+> app.post("/webhook", async (req, res) => {
+> if (!verifySignature(req)) {
+> console.error("CANH BAO BAO MAT: Chu ky so khormg hop le! Tu choi yeu cau.");
+> return res.status(401).send("Invalid signature");
+> }
+>  const event = req.headers["x-github-event"];
+> const action = req.body.action;
+> console.log(`Nhan su kien: [${event}] - Action: [${action || "none"}]`);
+> res.status(200).send("Webhook received successfully");
+> handleGitHubEvent(event, req.body);
+> });
+> app.listen(PORT, () => {
+> console.log(`May chu Webhook dang chay tai cong http://localhost:${PORT}`);
+> });
+> EOF
+root@ubuntu:~/thuc-hanh-github-webhook$ npx localtunnel --port 3000
+Command 'npx' not found, but can be installed with:
+apt install npm
+root@ubuntu:~/thuc-hanh-github-webhook$ 
