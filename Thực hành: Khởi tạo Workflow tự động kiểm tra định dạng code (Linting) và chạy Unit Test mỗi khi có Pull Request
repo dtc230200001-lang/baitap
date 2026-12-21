@@ -1,0 +1,178 @@
+root@ubuntu:~$ git config --global user.name "Nguyen Van A"
+root@ubuntu:~$ git config --global user.email "nguyenvana@example.com"
+root@ubuntu:~$ git config --global init.defaultBranch main
+root@ubuntu:~$ mkdir thuc-hanh-github-actions
+root@ubuntu:~$ cd thuc-hanh-github-actions
+root@ubuntu:~/thuc-hanh-github-actions$ git init
+Initialized empty Git repository in /root/thuc-hanh-github-actions/.git/
+root@ubuntu:~/thuc-hanh-github-actions$ git branch -M main
+root@ubuntu:~/thuc-hanh-github-actions$ cat << 'EOF' > package.json
+> {
+> "name": "thuc-hanh-github-actions",
+> "version": "1.0.0",
+> "description": "Demo CI Workflow voi GitHub Actions",
+> "main": "calculator.js",
+> "scripts": {
+> "lint": "node lint.js",
+> "test": "node test.js"
+>  }
+> }
+> EOF
+root@ubuntu:~/thuc-hanh-github-actions$ cat << 'EOF' > calculator.js
+> function add(a, b) {
+> if (typeof a !== "number" || typeof b !== "number") {
+> throw new TypeError("Dau vao phai la chu so");
+> }
+> return a + b;
+> }
+> function subtract(a, b) {
+> if (typeof a !== "number" || typeof b !== "number") {
+> throw new TypeError("Dau vao phai la chu so");
+>   }
+> return a - b;
+> }
+> module.exports = { add, subtract };
+> EOF
+root@ubuntu:~/thuc-hanh-github-actions$ cat << 'EOF' > lint.js
+> const fs = require("fs");
+> const path = require("path");
+> const filesToCheck = ["calculator.js"];
+> let hasError = false;
+> filesToCheck.forEach((file) => {
+> const filePath = path.join(__dirname, file);
+> if (!fs.existsSync(filePath)) return;
+> const content = fs.readFileSync(filePath, "utf-8");
+> const lines = content.split("\n");
+> lines.forEach((line, index) => {
+>  const lineNum = index + 1;
+> if (/\bvar\b/.test(line)) {
+>       console.error(`LINT ERROR: [${file}:${lineNum}] Khong su dung tu khoa 'var', hay thay the bang 'let' hoac 'const'.`);
+> hasError = true;
+> }
+> if (/console\.log\(/.test(line)) {
+> console.error(`LINT ERROR: [${file}:${lineNum}] Phat hien lenh 'console.log' du thua trong ma nguon san pham.`);
+>  hasError = true;
+>    }
+>     if (/\s+\$/.test(line)) {
+> console.error(`LINT ERROR: [${file}:${lineNum}] Khoang trang thua (trailing whitespace) o cuoi dong.`);
+>  hasError = true;
+> }
+>   });
+> });
+> if (hasError) {
+> console.error("KET QUA LINTING: THAT BAI! Vui long sua cac vi pham tren.");
+> process.exit(1);
+> } else {
+> console.log("KET QUA LINTING: DAT CHUAN! Ma nguon tuan thu day du quy tac dinh dang.");
+>  process.exit(0);
+> }
+> EOF
+root@ubuntu:~/thuc-hanh-github-actions$ cat << 'EOF' > test.js
+> const { add, subtract } = require("./calculator");
+> let failedCount = 0;
+> function assertEqual(actual, expected, testName) {
+> if (actual === expected) {
+>  console.log(`PASS: ${testName}`);
+> } else {
+>     console.error(`FAIL: ${testName} (Ky vong: ${expected}, Thuc te: ${actual})`);
+>     failedCount++;
+> }
+> }
+> function assertThrows(fn, testName) {
+> try {
+> fn();
+> console.error(`FAIL: ${testName} (Ky vong nem ra ngoai le nhung khong xay ra)`);
+>     failedCount++;
+> } catch (err) {
+> console.log(`PASS: ${testName}`);
+> }
+> }
+> console.log("Bat dau thuc thi Unit Tests:");
+> assertEqual(add(2, 3), 5, "Phep cong 2 + 3 bang 5");
+> assertEqual(subtract(10, 4), 6, "Phep tru 10 - 4 bang 6");
+> assertThrows(() => add("2", 3), "Phep cong nem ra TypeError khi truyen vao chuoi ky tu");
+> if (failedCount > 0) {
+> console.error(`TONG KET TEST: CO ${failedCount} CA KIEM THU THAT BAI!`);
+>   process.exit(1);
+> } else {
+>  console.log("TONG KET TEST: TOAN BO CA KIEM THU DEU THANH CONG!");
+> process.exit(0);
+> }
+> EOF
+root@ubuntu:~/thuc-hanh-github-actions$ npm run lint
+Command 'npm' not found, but can be installed with:
+apt install npm
+root@ubuntu:~/thuc-hanh-github-actions$ npm test
+Command 'npm' not found, but can be installed with:
+apt install npm
+root@ubuntu:~/thuc-hanh-github-actions$ mkdir -p .github/workflows
+root@ubuntu:~/thuc-hanh-github-actions$ cat << 'EOF' > .github/workflows/ci.yml
+> name: CI Lint and Unit Tests
+> on:
+>   pull_request:
+> branches:
+> - main
+>  push:
+> branches:
+>  - main
+> jobs:
+> quality-check:
+> name: Run Linter and Unit Tests
+> runs-on: ubuntu-latest
+> steps:
+>  - name: Checkout Source Code
+> uses: actions/checkout@v4
+> - name: Setup Node.js Environment
+> uses: actions/setup-node@v4
+> with:
+> node-version: 18
+> - name: Run Linter
+> uses: actions/setup-node@v4 # (hoac chay truc tiep lenh npm)
+> run: npm run lint
+> - name: Run Unit Tests
+> run: npm test
+> EOF
+root@ubuntu:~/thuc-hanh-github-actions$ git add .
+root@ubuntu:~/thuc-hanh-github-actions$ git commit -m "chore: Khoi tao ma nguon va workflow GitHub Actions CI"
+[main (root-commit) b923349] chore: Khoi tao ma nguon va workflow GitHub Actions CI
+ 5 files changed, 163 insertions(+)
+ create mode 100644 .github/workflows/ci.yml
+ create mode 100644 calculator.js
+ create mode 100644 lint.js
+ create mode 100644 package.json
+ create mode 100644 test.js
+root@ubuntu:~/thuc-hanh-github-actions$ git remote add origin https://github.com/tai-khoan-cua-ban/thuc-hanh-github-actions.git
+root@ubuntu:~/thuc-hanh-github-actions$ git push -u origin main
+Username for 'https://github.com': git checkout -b feature-multiply
+Password for 'https://git%20checkout%20-b%20feature-multiply@github.com': 
+remote: Invalid username or token. Password authentication is not supported for Git operations.
+fatal: Authentication failed for 'https://github.com/tai-khoan-cua-ban/thuc-hanh-github-actions.git/'
+root@ubuntu:~/thuc-hanh-github-actions$ cat << 'EOF' > calculator.js
+> function add(a, b) {
+> if (typeof a !== "number" || typeof b !== "number") {
+>  throw new TypeError("Dau vao phai la chu so");
+>  }
+> return a + b;
+> }
+> function subtract(a, b) {
+> if (typeof a !== "number" || typeof b !== "number") {
+> throw new TypeError("Dau vao phai la chu so");
+>   }
+> return a - b;
+> }
+> function multiply(a, b) {
+> if (typeof a !== "number" || typeof b !== "number") {
+> throw new TypeError("Dau vao phai la chu so");
+> }
+>   return a * b;
+> }
+> module.exports = { add, subtract, multiply };
+> EOF
+root@ubuntu:~/thuc-hanh-github-actions$ git add calculator.js test.js
+root@ubuntu:~/thuc-hanh-github-actions$ git commit -m "feat: Bo sung ham multiply va unit test tuong ung"
+[main bda0ac3] feat: Bo sung ham multiply va unit test tuong ung
+ 1 file changed, 16 insertions(+), 4 deletions(-)
+root@ubuntu:~/thuc-hanh-github-actions$ git push -u origin feature-multiply
+error: src refspec feature-multiply does not match any
+error: failed to push some refs to 'https://github.com/tai-khoan-cua-ban/thuc-hanh-github-actions.git'
+root@ubuntu:~/thuc-hanh-github-actions$ 
