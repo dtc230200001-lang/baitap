@@ -1,0 +1,142 @@
+root@ubuntu:~$ mkdir thuc-hanh-matrix-build
+root@ubuntu:~$ cd thuc-hanh-matrix-build
+root@ubuntu:~/thuc-hanh-matrix-build$ git init
+hint: Using 'master' as the name for the initial branch. This default branch name
+hint: is subject to change. To configure the initial branch name to use in all
+hint: of your new repositories, which will suppress this warning, call:
+hint: 
+hint:   git config --global init.defaultBranch <name>
+hint: 
+hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+hint: 'development'. The just-created branch can be renamed via this command:
+hint: 
+hint:   git branch -m <name>
+Initialized empty Git repository in /root/thuc-hanh-matrix-build/.git/
+root@ubuntu:~/thuc-hanh-matrix-build$ git branch -M main
+root@ubuntu:~/thuc-hanh-matrix-build$ cat << 'EOF' > package.json
+> {
+>   "name": "thuc-hanh-matrix-build",
+> "version": "1.0.0",
+>   "description": "Kiem thu ung dung da nen tang voi GitHub Actions Matrix",
+>   "main": "index.js",
+> "scripts": {
+>     "test": "node test.js"
+> }
+> }
+> EOF
+root@ubuntu:~/thuc-hanh-matrix-build$ cat << 'EOF' > index.js
+> const os = require("os");
+> const path = require("path");
+> function getSystemInfo() {
+> return {
+>     platform: os.platform(),
+> nodeVersion: process.version,
+> pathSeparator: path.sep,
+> tempDir: os.tmpdir()
+>   };
+> }
+> function resolveFilePath(folder, fileName) {
+> return path.join(folder, fileName);
+> }
+> module.exports = { getSystemInfo, resolveFilePath };
+> EOF
+root@ubuntu:~/thuc-hanh-matrix-build$ cat << 'EOF' > test.js
+> const { getSystemInfo, resolveFilePath } = require("./index");
+> console.log("=== THONG TIN MOI TRUONG THUC THI ===");
+> const info = getSystemInfo();
+> console.log("He dieu hanh:", info.platform);
+> console.log("Phien ban Node:", info.nodeVersion);
+> console.log("Dau phan cach duong dan:", info.pathSeparator);
+> console.log("Thu muc tam:", info.tempDir);
+> let hasError = false;
+> const testPath = resolveFilePath("src", "app.js");
+> if (info.platform === "win32") {
+> if (!testPath.includes("\\")) {
+>     console.error("FAIL: Windows phai su dung dau gach cheo nguoc (\\)");
+> hasError = true;
+> }
+> } else {
+> if (!testPath.includes("/")) {
+> console.error("FAIL: POSIX (Linux/macOS) phai su dung dau gach cheo xuoi (/)");
+>  hasError = true;
+>  }
+> }
+> const majorVersion = parseInt(process.versions.node.split(".")[0], 10);
+> if (majorVersion < 18) {
+>  console.error("FAIL: Yeu cau Node.js toi thieu phien ban 18");
+> hasError = true;
+> }
+> if (hasError) {
+> console.error("KET QUA KIEM THU: THAT BAI tren moi truong hien tai!");
+> process.exit(1);
+> } else {
+> console.log("KET QUA KIEM THU: THANH CONG tren " + info.platform + " voi Node " + info.nodeVersion);
+> process.exit(0);
+> }
+> EOF
+root@ubuntu:~/thuc-hanh-matrix-build$ npm test
+Command 'npm' not found, but can be installed with:
+apt install npm
+root@ubuntu:~/thuc-hanh-matrix-build$ mkdir -p .github/workflows
+root@ubuntu:~/thuc-hanh-matrix-build$ cat << 'EOF' > .github/workflows/matrix-test.yml
+> name: Cross-Platform Matrix Test
+> on:
+>  push:
+> branches:
+>       - main
+> pull_request:
+> branches:
+> - main
+> jobs:
+> matrix-evaluation:
+> name: Test on ${{ matrix.os }} - Node ${{ matrix.node-version }}
+>  runs-on: ${{ matrix.os }}
+> strategy:
+> fail-fast: false
+> max-parallel: 4
+>  matrix:
+> os: [ubuntu-latest, windows-latest, macos-latest]
+> node-version: [18.x, 20.x]
+> include:
+> - os: ubuntu-latest
+> node-version: 22.x
+>  is_experimental: true
+> exclude:
+> - os: macos-latest
+> node-version: 18.x
+> steps:
+> - name: Checkout Source Code
+>  uses: actions/checkout@v4
+>  - name: Setup Node.js ${{ matrix.node-version }}
+> uses: actions/setup-node@v4
+>   with:
+> node-version: ${{ matrix.node-version }}
+> - name: Display Environment Info
+> shell: bash
+> run: |
+> echo "Dang chay tren OS: ${{ matrix.os }}"
+> echo "Phien ban Node: ${{ matrix.node-version }}"
+>  echo "Che do thu nghiem: ${{ matrix.is_experimental || 'false' }}"
+>  - name: Run Tests
+> run: npm test
+> EOF
+root@ubuntu:~/thuc-hanh-matrix-build$ git add .
+root@ubuntu:~/thuc-hanh-matrix-build$ git commit -m "chore: Thiet lap ma tran Build Matrix cho da nen tang"
+Author identity unknown
+
+*** Please tell me who you are.
+
+Run
+
+  git config --global user.email "you@example.com"
+  git config --global user.name "Your Name"
+
+to set your account's default identity.
+Omit --global to set the identity only in this repository.
+
+fatal: unable to auto-detect email address (got 'root@ubuntu.(none)')
+root@ubuntu:~/thuc-hanh-matrix-build$ git remote add origin https://github.com/tai-khoan-cua-ban/thuc-hanh-matrix-build.git
+root@ubuntu:~/thuc-hanh-matrix-build$ git push -u origin main
+error: src refspec main does not match any
+error: failed to push some refs to 'https://github.com/tai-khoan-cua-ban/thuc-hanh-matrix-build.git'
+root@ubuntu:~/thuc-hanh-matrix-build$ 
