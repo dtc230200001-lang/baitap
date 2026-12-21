@@ -1,0 +1,165 @@
+root@ubuntu:~$ git config --global user.name "Nguyen Van A"
+root@ubuntu:~$ git config --global user.email "nguyenvana@example.com"
+root@ubuntu:~$ git config --global init.defaultBranch main
+root@ubuntu:~$ mkdir thuc-hanh-cache-artifact
+root@ubuntu:~$ cd thuc-hanh-cache-artifact
+root@ubuntu:~/thuc-hanh-cache-artifact$ git init
+Initialized empty Git repository in /root/thuc-hanh-cache-artifact/.git/
+root@ubuntu:~/thuc-hanh-cache-artifact$ git branch -M main
+root@ubuntu:~/thuc-hanh-cache-artifact$ cat << 'EOF' > package.json
+> }
+> "name": "thuc-hanh-cache-artifact",
+>   "version": "1.0.0",
+> "description": "Demo toi uu hoa toc do CI bang actions/cache va actions/upload-artifact",
+>   "main": "dist/bundle.js",
+>  "scripts": {
+> "build": "node build.js",
+> "test:dist": "node test-dist.js"
+> },
+> "dependencies": {
+>  "chalk": "^4.1.2"
+> }
+> }
+> EOF
+root@ubuntu:~/thuc-hanh-cache-artifact$ mkdir -p src
+root@ubuntu:~/thuc-hanh-cache-artifact$ cat << 'EOF' > src/app.js
+> const chalk = require("chalk");
+> function createBanner(message) {
+>  return chalk.bold("=== " + message + " ===");
+> }
+> module.exports = { createBanner };
+> EOF
+root@ubuntu:~/thuc-hanh-cache-artifact$ cat << 'EOF' > build.js
+> const fs = require("fs");
+> const path = require("path");
+> const distDir = path.join(__dirname, "dist");
+> console.log("Bat dau tien trinh dong goi ung dung...");
+> if (fs.existsSync(distDir)) {
+>   fs.rmSync(distDir, { recursive: true, force: true });
+> }
+> fs.mkdirSync(distDir);
+> const appCode = fs.readFileSync(path.join(__dirname, "src", "app.js"), "utf-8");
+> const bundleContent = "// PHIEN BAN PHAN PHOI SAN PHAM (PRODUCTION BUNDLE)\n" +
+> "// Thoi diem dong goi: " + new Date().toISOString() + "\n" +
+>   appCode;
+> fs.writeFileSync(path.join(distDir, "bundle.js"), bundleContent, "utf-8");
+> fs.writeFileSync(path.join(distDir, "metadata.json"), JSON.stringify({
+> version: "1.0.0",
+> buildTime: new Date().toISOString(),
+>  status: "ready_for_deployment"
+> }, null, 2), "utf-8");
+> console.log("Dong goi hoan tat! San pham da duoc luu tai thu muc dist/");
+> EOF
+root@ubuntu:~/thuc-hanh-cache-artifact$ cat << 'EOF' > test-dist.js
+> const fs = require("fs");
+> const path = require("path");
+> const distDir = path.join(__dirname, "dist");
+> const bundlePath = path.join(distDir, "bundle.js");
+> const metaPath = path.join(distDir, "metadata.json");
+> console.log("Kiem tra tinh toan ven cua thu muc dist...");
+> if (!fs.existsSync(bundlePath) || !fs.existsSync(metaPath)) {
+>   console.error("FAIL: Khong tim thay bundle.js hoac metadata.json trong thu muc dist!");
+>   process.exit(1);
+> }
+> const meta = JSON.parse(fs.readFileSync(metaPath, "utf-8"));
+> if (meta.status !== "ready_for_deployment") {
+> console.error("FAIL: Trang thai metadata khong hop le!");
+> process.exit(1);
+> }
+> console.log("PASS: San pham dong goi hop le va san sang phan phoi.");
+> process.exit(0);
+> EOF
+root@ubuntu:~/thuc-hanh-cache-artifact$ npm install
+Command 'npm' not found, but can be installed with:
+apt install npm
+root@ubuntu:~/thuc-hanh-cache-artifact$ node build.js
+Command 'node' not found, but can be installed with:
+apt install nodejs
+root@ubuntu:~/thuc-hanh-cache-artifact$ npm run test:dist
+Command 'npm' not found, but can be installed with:
+apt install npm
+root@ubuntu:~/thuc-hanh-cache-artifact$ cat << 'EOF' > .gitignore
+> node_modules/
+> dist/
+> EOF
+root@ubuntu:~/thuc-hanh-cache-artifact$ mkdir -p .github/workflows
+root@ubuntu:~/thuc-hanh-cache-artifact$ cat << 'EOF' > .github/workflows/ci-cache-artifact.yml
+> name: Optimized CI with Cache and Artifacts
+> on:
+> push:
+>  branches:
+> - main
+>  pull_request:
+> branches:
+> - main
+> jobs:
+>   build-and-package:
+>  name: Build Application and Save Cache
+> runs-on: ubuntu-latest
+> steps:
+>  - name: Checkout Source Code
+>         uses: actions/checkout@v4
+> - name: Setup Node.js Environment
+>  uses: actions/setup-node@v4
+> with:
+> node-version: 20
+> - name: Restore or Save Node Modules Cache
+> id: npm-cache
+>         uses: actions/cache@v4
+> with:
+> path: node_modules
+> key: ${{ runner.os }}-node_modules-${{ hashFiles('**/package-lock.json') }}
+>  restore-keys: |
+> ${{ runner.os }}-node_modules-
+> - name: Install Dependencies If Cache Miss
+> if: steps.npm-cache.outputs.cache-hit != 'true'
+>  run: |
+> echo "Cache Miss: Tien hanh cai dat phu thuoc tu npm registry..."
+> npm ci
+> - name: Skip Install If Cache Hit
+> if: steps.npm-cache.outputs.cache-hit == 'true'
+> run: echo "Cache Hit: Bo qua buoc cai dat npm vi da khoi phuc tu bo nho dem!"
+> - name: Build Application Bundle
+> run: npm run build
+> - name: Upload Production Artifact
+>  uses: actions/upload-artifact@v4
+> with:
+>  name: production-dist
+> path: dist/
+>   retention-days: 5
+> verify-and-test:
+> name: Verify Dist Artifact in Clean Environment
+> runs-on: ubuntu-latest
+> needs: build-and-package
+>  steps:
+> - name: Checkout Source Code
+> uses: actions/checkout@v4
+>  - name: Setup Node.js Environment
+>  uses: actions/setup-node@v4
+> with:
+> node-version: 20
+>  - name: Download Production Artifact from Build Job
+> uses: actions/download-artifact@v4
+>  with:
+> name: production-dist
+> path: dist
+>  - name: Inspect Downloaded Artifact Files
+> run: |
+> echo "Danh sach tep tin nhan duoc tu Artifact:"
+> ls -la dist/
+>  - name: Execute Distribution Verification Test
+>   run: npm run test:dist
+> EOF
+root@ubuntu:~/thuc-hanh-cache-artifact$ git add .
+root@ubuntu:~/thuc-hanh-cache-artifact$ git commit -m "chore: Thiet lap quy trinh CI toi uu voi actions/cache va actions/upload-artifact"
+[main (root-commit) 0fbd788] chore: Thiet lap quy trinh CI toi uu voi actions/cache va actions/upload-artifact
+ 6 files changed, 157 insertions(+)
+ create mode 100644 .github/workflows/ci-cache-artifact.yml
+ create mode 100644 .gitignore
+ create mode 100644 build.js
+ create mode 100644 package.json
+ create mode 100644 src/app.js
+ create mode 100644 test-dist.js
+root@ubuntu:~/thuc-hanh-cache-artifact$ git remote add origin https://github.com/tai-khoan-cua-ban/thuc-hanh-cache-artifact.git
+root@ubuntu:~/thuc-hanh-cache-artifact$ git push -u origin main
+Username for 'https://github.com': 
